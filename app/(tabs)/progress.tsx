@@ -4,7 +4,8 @@ import { useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BarChart } from '../../src/components/BarChart';
 import { ConfirmDialog } from '../../src/components/ConfirmDialog';
-import { formatMonthYear, getCurrentWeekDays, toDateKey } from '../../src/date-utils';
+import { HistoryCalendar } from '../../src/components/HistoryCalendar';
+import { formatMonthYear, toDateKey } from '../../src/date-utils';
 import { formatDateTime, formatDurationSummary } from '../../src/guided-utils';
 import {
   addMeasurement,
@@ -20,7 +21,7 @@ import {
 } from '../../src/storage/logic';
 import type { MeasurementEntry, StoredSessionRecord, UserSettings } from '../../src/storage/types';
 import { c, radius, space, type as t } from '../../src/theme';
-import { Badge, Empty, PrimaryButton, Screen, WeekStrip, s } from '../../src/ui';
+import { Badge, Empty, PrimaryButton, Screen, s } from '../../src/ui';
 
 type ChartRange = 'week' | 'month';
 
@@ -29,6 +30,8 @@ export default function Progress() {
   const [measurements, setMeasurements] = useState<MeasurementEntry[]>([]);
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [month, setMonth] = useState(() => new Date());
   const [chartRange, setChartRange] = useState<ChartRange>('week');
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(() => toDateKey(new Date()));
 
@@ -40,15 +43,16 @@ export default function Progress() {
 
   const now = new Date();
   const monthLabel = formatMonthYear(now);
-  const weekDays = useMemo(() => getCurrentWeekDays(now, 0), []);
 
   const refresh = useCallback(async () => {
     const res = await loadStore();
     if (!res.ok) {
       setLoadError(res.error);
+      setLoaded(false);
       return;
     }
     setLoadError(null);
+    setLoaded(true);
     setSessions(res.data.sessions);
     setMeasurements(res.data.measurements);
     setSettings(res.data.settings);
@@ -207,43 +211,44 @@ export default function Progress() {
           ) : null}
         </View>
         <View style={styles.card}>
-          <WeekStrip
-            days={weekDays}
-            bordered={false}
-            completedKeys={completedKeys}
+          <HistoryCalendar
+            month={month}
+            today={now}
             selectedKey={selectedDateKey}
-            onSelectDay={(key) =>
-              setSelectedDateKey((prev) => (prev === key ? null : key))
-            }
+            completedKeys={completedKeys}
+            onChangeMonth={setMonth}
+            onSelect={(key) => setSelectedDateKey((prev) => (prev === key ? null : key))}
           />
           <View style={styles.divider} />
 
           {/* Current & Longest Streak */}
-          <View style={styles.streakRow}>
-            <View style={styles.streakItem}>
-              <View style={styles.streakIcon}>
-                <Ionicons name="flame" size={16} color={c.gold} />
+          {loaded ? (
+            <View style={styles.streakRow}>
+              <View style={styles.streakItem}>
+                <View style={styles.streakIcon}>
+                  <Ionicons name="flame" size={16} color={c.gold} />
+                </View>
+                <View>
+                  <Text style={s.dim}>Current streak</Text>
+                  <Text style={styles.streakValue}>
+                    {streaks.current} {streaks.current === 1 ? 'day' : 'days'}
+                  </Text>
+                </View>
               </View>
-              <View>
-                <Text style={s.dim}>Current streak</Text>
-                <Text style={styles.streakValue}>
-                  {streaks.current} {streaks.current === 1 ? 'day' : 'days'}
-                </Text>
+              <View style={styles.streakDivider} />
+              <View style={styles.streakItem}>
+                <View style={styles.streakIcon}>
+                  <Ionicons name="trophy" size={16} color={c.gold} />
+                </View>
+                <View>
+                  <Text style={s.dim}>Longest streak</Text>
+                  <Text style={styles.streakValue}>
+                    {streaks.longest} {streaks.longest === 1 ? 'day' : 'days'}
+                  </Text>
+                </View>
               </View>
             </View>
-            <View style={styles.streakDivider} />
-            <View style={styles.streakItem}>
-              <View style={styles.streakIcon}>
-                <Ionicons name="trophy" size={16} color={c.gold} />
-              </View>
-              <View>
-                <Text style={s.dim}>Longest streak</Text>
-                <Text style={styles.streakValue}>
-                  {streaks.longest} {streaks.longest === 1 ? 'day' : 'days'}
-                </Text>
-              </View>
-            </View>
-          </View>
+          ) : null}
 
           <View style={styles.divider} />
 
@@ -254,10 +259,10 @@ export default function Progress() {
           {visibleHistorySessions.length === 0 ? (
             <View style={styles.emptyHistory}>
               <Text style={s.titleMd}>
-                {selectedDateKey ? 'No workouts on this day' : 'No sessions recorded yet'}
+                {selectedDateKey && sessions.length > 0 ? 'No workouts on this day' : 'No sessions recorded yet'}
               </Text>
               <Text style={s.dim}>
-                {selectedDateKey
+                {selectedDateKey && sessions.length > 0
                   ? 'Pick a gold-marked day or tap "Show all" to see past sessions.'
                   : 'Finish a Guided or Manual workout to see it here.'}
               </Text>

@@ -7,4 +7,4 @@
 - Manual Mode (Phase 3C): pure reducer (`src/manual/`) with per-session edits, library additions, optional timers, and unified single-active-session resume.
 - Animations (Phase 2): one component (`ExerciseAnimation`), asset map by exercise id (RepDB matched poses), labelled placeholder if missing.
 - Muscle map: `MuscleMap` powered by `react-native-body-highlighter`.
-- Phases: 1 shell, 2 library, 3 engine/guided/manual, 4 history/progress/settings (AsyncStorage), 5 polish. Cloud, social, calories, streaks, and BMI are out.
+- Phases: 1 shell, 2 library, 3 engine/guided/manual, 4 history/progress/settings (AsyncStorage), 5 polish. Cloud, social, calories, and BMI are out. Streaks are in (History calendar).
