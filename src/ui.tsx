@@ -48,35 +48,51 @@ export function SectionBar({ w }: { w: Workout }) {
   );
 }
 
-/** Weekly date strip highlighting today and real days with saved sessions. */
+/** Weekly date strip highlighting completed days with a gold circle and supporting date selection. */
 export function WeekStrip({
   days,
   bordered = true,
   completedKeys,
+  selectedKey,
+  onSelectDay,
 }: {
   days: WeekDay[];
   bordered?: boolean;
   completedKeys?: ReadonlySet<string>;
+  selectedKey?: string | null;
+  onSelectDay?: (key: string) => void;
 }) {
   return (
     <View style={[s.weekStrip, bordered && s.cardBorder]}>
       {days.map((day) => {
         const hasActivity = completedKeys?.has(day.key) ?? false;
-        return (
-          <View key={day.key} style={s.weekCol}>
-            <Text style={[s.weekLetter, day.isToday && { color: c.primary }]}>{day.letter}</Text>
+        const isSelected = selectedKey === day.key;
+        const content = (
+          <>
+            <Text
+              style={[
+                s.weekLetter,
+                (day.isToday || isSelected) && { color: c.primary, fontWeight: '700' },
+              ]}
+            >
+              {day.letter}
+            </Text>
             <View
               style={[
                 s.weekCircle,
-                hasActivity && !day.isToday && { backgroundColor: c.mainSoft },
-                day.isToday && { backgroundColor: c.main },
+                hasActivity && { backgroundColor: c.gold },
+                !hasActivity && day.isToday && { backgroundColor: c.main },
+                isSelected && {
+                  borderWidth: 2,
+                  borderColor: c.main,
+                },
               ]}
             >
               <Text
                 style={[
                   s.weekNum,
-                  hasActivity && !day.isToday && { color: c.primary, fontWeight: '700' },
-                  day.isToday && { color: c.onMain, fontWeight: '700' },
+                  hasActivity && { color: c.onGold, fontWeight: '700' },
+                  !hasActivity && day.isToday && { color: c.onMain, fontWeight: '700' },
                 ]}
               >
                 {day.dayOfMonth}
@@ -85,10 +101,31 @@ export function WeekStrip({
             <View
               style={[
                 s.weekDot,
-                hasActivity && { backgroundColor: c.main },
-                day.isToday && !hasActivity && { backgroundColor: c.mainLight },
+                hasActivity && { backgroundColor: c.gold },
+                !hasActivity && day.isToday && { backgroundColor: c.mainLight },
               ]}
             />
+          </>
+        );
+
+        if (onSelectDay) {
+          return (
+            <Pressable
+              key={day.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              accessibilityLabel={`${day.key}${hasActivity ? ', workout completed' : ''}`}
+              onPress={() => onSelectDay(day.key)}
+              style={s.weekCol}
+            >
+              {content}
+            </Pressable>
+          );
+        }
+
+        return (
+          <View key={day.key} style={s.weekCol}>
+            {content}
           </View>
         );
       })}

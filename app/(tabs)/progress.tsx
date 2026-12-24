@@ -13,6 +13,7 @@ import {
   loadStore,
 } from '../../src/storage';
 import {
+  computeStreaks,
   computeTotals,
   getMonthlyBuckets,
   getWeeklyBuckets,
@@ -29,6 +30,7 @@ export default function Progress() {
   const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [chartRange, setChartRange] = useState<ChartRange>('week');
+  const [selectedDateKey, setSelectedDateKey] = useState<string | null>(() => toDateKey(new Date()));
 
   // Optional measurement inputs (shown only when user enables measurements in Profile).
   const [weightInput, setWeightInput] = useState('');
@@ -59,10 +61,15 @@ export default function Progress() {
   );
 
   const totals = useMemo(() => computeTotals(sessions), [sessions]);
+  const streaks = useMemo(() => computeStreaks(sessions, now), [sessions]);
   const completedKeys = useMemo(
     () => new Set(sessions.map((x) => toDateKey(new Date(x.endedAtMs)))),
     [sessions],
   );
+  const visibleHistorySessions = useMemo(() => {
+    if (!selectedDateKey) return sessions;
+    return sessions.filter((x) => toDateKey(new Date(x.endedAtMs)) === selectedDateKey);
+  }, [sessions, selectedDateKey]);
   const weeklyData = useMemo(
     () =>
       getWeeklyBuckets(sessions, now, 1).map((b) => ({
@@ -187,27 +194,84 @@ export default function Progress() {
 
       {/* History List */}
       <View style={styles.section}>
-        <Text style={s.h2}>History</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={s.h2}>History</Text>
+          {selectedDateKey ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setSelectedDateKey(null)}
+              hitSlop={8}
+            >
+              <Text style={styles.linkText}>Show all</Text>
+            </Pressable>
+          ) : null}
+        </View>
         <View style={styles.card}>
-          <WeekStrip days={weekDays} bordered={false} completedKeys={completedKeys} />
+          <WeekStrip
+            days={weekDays}
+            bordered={false}
+            completedKeys={completedKeys}
+            selectedKey={selectedDateKey}
+            onSelectDay={(key) =>
+              setSelectedDateKey((prev) => (prev === key ? null : key))
+            }
+          />
           <View style={styles.divider} />
-          {sessions.length === 0 ? (
+
+          {/* Current & Longest Streak */}
+          <View style={styles.streakRow}>
+            <View style={styles.streakItem}>
+              <View style={styles.streakIcon}>
+                <Ionicons name="flame" size={16} color={c.gold} />
+              </View>
+              <View>
+                <Text style={s.dim}>Current streak</Text>
+                <Text style={styles.streakValue}>
+                  {streaks.current} {streaks.current === 1 ? 'day' : 'days'}
+                </Text>
+              </View>
+            </View>
+            <View style={styles.streakDivider} />
+            <View style={styles.streakItem}>
+              <View style={styles.streakIcon}>
+                <Ionicons name="trophy" size={16} color={c.gold} />
+              </View>
+              <View>
+                <Text style={s.dim}>Longest streak</Text>
+                <Text style={styles.streakValue}>
+                  {streaks.longest} {streaks.longest === 1 ? 'day' : 'days'}
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.divider} />
+
+          {selectedDateKey ? (
+            <Text style={s.dimTabular}>Showing workouts for {selectedDateKey}</Text>
+          ) : null}
+
+          {visibleHistorySessions.length === 0 ? (
             <View style={styles.emptyHistory}>
-              <Text style={s.titleMd}>No sessions recorded yet</Text>
+              <Text style={s.titleMd}>
+                {selectedDateKey ? 'No workouts on this day' : 'No sessions recorded yet'}
+              </Text>
               <Text style={s.dim}>
-                Finish a Guided or Manual workout to see it here.
+                {selectedDateKey
+                  ? 'Pick a gold-marked day or tap "Show all" to see past sessions.'
+                  : 'Finish a Guided or Manual workout to see it here.'}
               </Text>
             </View>
           ) : (
             <View>
-              {sessions.map((item, idx) => (
+              {visibleHistorySessions.map((item, idx) => (
                 <Pressable
                   key={item.id}
                   accessibilityRole="button"
                   onPress={() => router.push(`/history/${encodeURIComponent(item.id)}`)}
                   style={({ pressed }) => [
                     styles.historyRow,
-                    idx < sessions.length - 1 && styles.dividerBottom,
+                    idx < visibleHistorySessions.length - 1 && styles.dividerBottom,
                     pressed && { backgroundColor: c.surface },
                   ]}
                 >
@@ -428,6 +492,41 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.s,
     flexWrap: 'wrap',
+  },
+  linkText: {
+    ...t.labelMd,
+    color: c.primary,
+    fontWeight: '600',
+  },
+  streakRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+  },
+  streakItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+  },
+  streakIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.pill,
+    backgroundColor: c.goldSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  streakValue: {
+    ...t.titleMd,
+    color: c.text,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  streakDivider: {
+    width: 1,
+    height: 32,
+    backgroundColor: c.divider,
   },
   inputRow: {
     flexDirection: 'row',

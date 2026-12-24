@@ -470,3 +470,59 @@ export function getMonthlyBuckets(
 
   return buckets;
 }
+
+export interface StreakStats {
+  current: number;
+  longest: number;
+}
+
+function parseDateKeyLocal(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function diffDaysLocal(a: Date, b: Date): number {
+  const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((utcB - utcA) / 86_400_000);
+}
+
+export function computeStreaks(
+  sessions: readonly StoredSessionRecord[],
+  reference: Date = new Date(),
+): StreakStats {
+  if (sessions.length === 0) return { current: 0, longest: 0 };
+
+  const uniqueKeys = [...new Set(sessions.map((s) => toDateKey(new Date(s.endedAtMs))))].sort();
+  const dates = uniqueKeys.map(parseDateKeyLocal);
+
+  let longest = 1;
+  let run = 1;
+  for (let i = 1; i < dates.length; i++) {
+    if (diffDaysLocal(dates[i - 1], dates[i]) === 1) {
+      run++;
+      if (run > longest) longest = run;
+    } else {
+      run = 1;
+    }
+  }
+
+  const today = new Date(reference.getFullYear(), reference.getMonth(), reference.getDate());
+  const lastDate = dates[dates.length - 1];
+  const gapFromToday = diffDaysLocal(lastDate, today);
+
+  if (gapFromToday > 1) {
+    return { current: 0, longest };
+  }
+
+  let current = 1;
+  for (let i = dates.length - 1; i > 0; i--) {
+    if (diffDaysLocal(dates[i - 1], dates[i]) === 1) {
+      current++;
+    } else {
+      break;
+    }
+  }
+
+  return { current, longest };
+}

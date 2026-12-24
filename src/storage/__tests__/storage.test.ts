@@ -8,6 +8,7 @@ import {
   addSessionOnce,
   buildStoredGuidedSession,
   buildStoredManualSession,
+  computeStreaks,
   computeTotals,
   createEmptyStoreData,
   DEFAULT_SETTINGS,
@@ -182,5 +183,31 @@ describe('export, import, migration, and corrupt data safety', () => {
     assert.equal(parsed.data.settings.name, 'Sam');
     assert.equal(parsed.data.settings.soundEnabled, false);
     assert.equal(parsed.data.settings.measurementsEnabled, false);
+  });
+});
+
+describe('computeStreaks', () => {
+  it('calculates current and longest streaks accurately', () => {
+    const today = new Date(2026, 11, 24, 12, 0);
+    assert.deepEqual(computeStreaks([], today), { current: 0, longest: 0 });
+
+    // 3-day run in early Dec, then 2-day run ending today.
+    const sessions = [
+      makeGuidedFinished(new Date(2026, 11, 1, 9, 0).getTime(), true),
+      makeGuidedFinished(new Date(2026, 11, 2, 9, 0).getTime(), true),
+      makeGuidedFinished(new Date(2026, 11, 3, 9, 0).getTime(), true),
+      makeManualFinished(new Date(2026, 11, 23, 9, 0).getTime()),
+      makeGuidedFinished(new Date(2026, 11, 24, 9, 0).getTime(), true),
+      // Duplicate day should not double count.
+      makeManualFinished(new Date(2026, 11, 24, 18, 0).getTime()),
+    ];
+    assert.deepEqual(computeStreaks(sessions, today), { current: 2, longest: 3 });
+
+    // Yesterday keeps current streak alive; 2 days ago resets it to 0.
+    const dec25 = new Date(2026, 11, 25, 12, 0);
+    assert.deepEqual(computeStreaks(sessions, dec25), { current: 2, longest: 3 });
+
+    const dec26 = new Date(2026, 11, 26, 12, 0);
+    assert.deepEqual(computeStreaks(sessions, dec26), { current: 0, longest: 3 });
   });
 });

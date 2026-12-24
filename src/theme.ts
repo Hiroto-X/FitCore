@@ -40,6 +40,11 @@ export const c = {
 
   // Subtle icons and chevrons
   iconMuted: '#737686',
+
+  // Gold accent for completed workout days and streak indicator
+  gold: '#D99A00',
+  goldSoft: '#FFF6D6',
+  onGold: '#191B23',
 } as const;
 
 export const space = {
