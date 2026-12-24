@@ -11,7 +11,11 @@ import {
   type WorkoutEngineAction,
   type WorkoutEngineState,
 } from '../engine';
-import { clearActiveSession, loadActiveSession, saveActiveSession } from '../session-storage';
+import {
+  clearActiveSession,
+  loadAnyActiveSession,
+  saveActiveGuidedSession,
+} from '../session-storage';
 
 const KEEP_AWAKE_TAG = 'fitcore-guided-workout';
 
@@ -60,15 +64,15 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
       }
 
       if (shouldResume) {
-        const saved = await loadActiveSession();
+        const saved = await loadAnyActiveSession();
         if (!active) return;
-        if (saved && saved.workoutId === workoutId) {
+        if (saved && saved.mode === 'guided' && saved.state.workoutId === workoutId) {
           const now = Date.now();
           setNowMs(now);
           const caughtUp =
-            saved.status === 'running'
-              ? workoutReducer(saved, { type: 'TICK', now })
-              : saved;
+            saved.state.status === 'running'
+              ? workoutReducer(saved.state, { type: 'TICK', now })
+              : saved.state;
           dispatchInternal({ type: 'HYDRATE', engine: caughtUp });
           return;
         }
@@ -99,7 +103,7 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
   useEffect(() => {
     if (!internal.ready || !state) return;
     if (state.status === 'running' || state.status === 'paused') {
-      void saveActiveSession(state);
+      void saveActiveGuidedSession(state);
     } else if (state.status === 'finished') {
       void clearActiveSession();
     }
@@ -189,7 +193,7 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
 
   const saveNow = useCallback(async () => {
     if (state && (state.status === 'running' || state.status === 'paused')) {
-      await saveActiveSession(state);
+      await saveActiveGuidedSession(state);
     }
   }, [state]);
 

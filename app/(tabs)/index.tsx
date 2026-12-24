@@ -5,14 +5,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { Chip, PrimaryButton, Screen, WeekStrip, WorkoutCard, s } from '../../src/ui';
 import { CategoryId, categories, workouts } from '../../src/data';
 import { formatHeaderDate, getCurrentWeekDays } from '../../src/date-utils';
-import type { WorkoutEngineState } from '../../src/engine';
 import { getCompletedExercisePosition } from '../../src/guided-utils';
-import { clearActiveSession, loadActiveSession } from '../../src/session-storage';
+import { getManualProgress } from '../../src/manual';
+import {
+  clearActiveSession,
+  loadAnyActiveSession,
+  type StoredActiveSession,
+} from '../../src/session-storage';
 import { c, radius, space, type as t } from '../../src/theme';
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
-  const [savedSession, setSavedSession] = useState<WorkoutEngineState | null>(null);
+  const [savedSession, setSavedSession] = useState<StoredActiveSession | null>(null);
   const now = new Date();
   const weekDays = useMemo(() => getCurrentWeekDays(now, 1), []);
   const headerDate = formatHeaderDate(now);
@@ -20,7 +24,7 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void loadActiveSession().then((session) => {
+      void loadAnyActiveSession().then((session) => {
         if (active) setSavedSession(session);
       });
       return () => {
@@ -37,11 +41,18 @@ export default function Home() {
     [selectedCategory],
   );
 
-  const savedPos = savedSession ? getCompletedExercisePosition(savedSession) : null;
-
   const handleDiscard = async () => {
     await clearActiveSession();
     setSavedSession(null);
+  };
+
+  const renderResumeMeta = (session: StoredActiveSession): string => {
+    if (session.mode === 'manual') {
+      const p = getManualProgress(session.state);
+      return `Manual · ${p.setsCompleted}/${p.totalSets} sets done`;
+    }
+    const pos = getCompletedExercisePosition(session.state);
+    return `Guided · Exercise ${pos.current}/${pos.total}`;
   };
 
   return (
@@ -56,24 +67,30 @@ export default function Home() {
         <Text style={s.dimTabular}>{headerDate}</Text>
       </View>
 
-      {savedSession && savedPos ? (
+      {savedSession ? (
         <View style={styles.resumeCard}>
           <View style={styles.resumeTop}>
             <View style={styles.resumeIcon}>
               <Ionicons
-                name={savedSession.status === 'paused' ? 'pause' : 'play'}
+                name={
+                  savedSession.mode === 'guided' && savedSession.state.status === 'paused'
+                    ? 'pause'
+                    : 'play'
+                }
                 size={18}
                 color={c.primary}
               />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.resumeTag}>
-                {savedSession.status === 'paused' ? 'Paused workout' : 'Workout in progress'}
+                {savedSession.mode === 'manual'
+                  ? 'Manual session in progress'
+                  : savedSession.state.status === 'paused'
+                    ? 'Paused workout'
+                    : 'Workout in progress'}
               </Text>
-              <Text style={s.titleLg}>{savedSession.workoutName}</Text>
-              <Text style={s.dimTabular}>
-                Exercise {savedPos.current}/{savedPos.total}
-              </Text>
+              <Text style={s.titleLg}>{savedSession.state.workoutName}</Text>
+              <Text style={s.dimTabular}>{renderResumeMeta(savedSession)}</Text>
             </View>
           </View>
           <View style={styles.resumeActions}>
@@ -82,8 +99,11 @@ export default function Home() {
                 label="Resume"
                 onPress={() =>
                   router.push({
-                    pathname: '/workout/play/[id]',
-                    params: { id: savedSession.workoutId, resume: '1' },
+                    pathname:
+                      savedSession.mode === 'manual'
+                        ? '/workout/manual/[id]'
+                        : '/workout/play/[id]',
+                    params: { id: savedSession.state.workoutId, resume: '1' },
                   })
                 }
               />

@@ -21,6 +21,10 @@ export default function Root() {
           options={{ headerShown: false, gestureEnabled: false }}
         />
         <Stack.Screen
+          name="workout/manual/[id]"
+          options={{ headerShown: false, gestureEnabled: false }}
+        />
+        <Stack.Screen
           name="exercise/[id]"
           options={{
             headerShown: false,

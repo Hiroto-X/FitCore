@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { ConfirmDialog } from '../../src/components/ConfirmDialog';
 import { workoutCovers } from '../../src/covers';
 import { Empty, ExerciseRow, PrimaryButton, SectionBar, s } from '../../src/ui';
 import {
@@ -19,11 +21,19 @@ import {
   formatRest,
   formatSecondsShort,
 } from '../../src/exercise-utils';
+import type { SessionMode } from '../../src/manual';
+import {
+  clearActiveSession,
+  loadAnyActiveSession,
+  type StoredActiveSession,
+} from '../../src/session-storage';
 import { c, radius, space, type as t } from '../../src/theme';
 
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { top } = useSafeAreaInsets();
+  const [mode, setMode] = useState<SessionMode>('guided');
+  const [existingSession, setExistingSession] = useState<StoredActiveSession | null>(null);
   const w = workouts.find((x) => x.id === id);
 
   if (!w) {
@@ -45,6 +55,39 @@ export default function Detail() {
   const coolCount = w.sections[2]?.items.length ?? 0;
 
   let runningFlatIndex = 0;
+
+  const launchMode = (targetMode: SessionMode) => {
+    if (targetMode === 'manual') {
+      router.push(`/workout/manual/${w.id}`);
+    } else {
+      router.push(`/workout/play/${w.id}`);
+    }
+  };
+
+  const handleStart = async () => {
+    const saved = await loadAnyActiveSession();
+    if (saved) {
+      setExistingSession(saved);
+      return;
+    }
+    launchMode(mode);
+  };
+
+  const handleReplaceAndStart = async () => {
+    setExistingSession(null);
+    await clearActiveSession();
+    launchMode(mode);
+  };
+
+  const handleResumeExisting = () => {
+    if (!existingSession) return;
+    const saved = existingSession;
+    setExistingSession(null);
+    router.push({
+      pathname: saved.mode === 'manual' ? '/workout/manual/[id]' : '/workout/play/[id]',
+      params: { id: saved.state.workoutId, resume: '1' },
+    });
+  };
 
   return (
     <ScrollView
@@ -99,9 +142,36 @@ export default function Detail() {
             </View>
           </View>
 
+          {/* Mode selector: Guided vs Manual */}
+          <View style={styles.modeBox}>
+            <View style={styles.segmented} accessibilityRole="tablist">
+              {(['guided', 'manual'] as const).map((opt) => {
+                const selected = mode === opt;
+                return (
+                  <Pressable
+                    key={opt}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected }}
+                    onPress={() => setMode(opt)}
+                    style={[styles.segmentTab, selected && styles.segmentTabActive]}
+                  >
+                    <Text style={[styles.segmentLabel, selected && styles.segmentLabelActive]}>
+                      {opt === 'guided' ? 'Guided' : 'Manual'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.modeHint}>
+              {mode === 'guided'
+                ? 'Timers, rest periods, and transitions run automatically.'
+                : 'Log sets at your own pace, edit reps/rest, or add exercises.'}
+            </Text>
+          </View>
+
           <PrimaryButton
-            label="Start"
-            onPress={() => router.push(`/workout/play/${w.id}`)}
+            label={mode === 'guided' ? 'Start Guided' : 'Start Manual'}
+            onPress={() => void handleStart()}
           />
         </View>
 
@@ -156,6 +226,22 @@ export default function Detail() {
           })}
         </View>
       </View>
+
+      <ConfirmDialog
+        visible={existingSession !== null}
+        title="Replace active workout?"
+        body={
+          existingSession
+            ? `You already have an unfinished ${existingSession.mode === 'manual' ? 'Manual' : 'Guided'} session (${existingSession.state.workoutName}). Starting a new one replaces it.`
+            : ''
+        }
+        confirmLabel="Replace & start"
+        secondaryLabel="Resume existing"
+        cancelLabel="Cancel"
+        onConfirm={() => void handleReplaceAndStart()}
+        onSecondary={handleResumeExisting}
+        onCancel={() => setExistingSession(null)}
+      />
     </ScrollView>
   );
 }
@@ -229,7 +315,35 @@ const styles = StyleSheet.create({
     color: c.dim,
     fontVariant: ['tabular-nums'],
   },
-  noteText: {
+  modeBox: {
+    gap: space.xs,
+  },
+  segmented: {
+    flexDirection: 'row',
+    backgroundColor: c.surfaceContainer,
+    borderRadius: radius.pill,
+    padding: space.xs,
+    gap: space.xs,
+  },
+  segmentTab: {
+    flex: 1,
+    paddingVertical: space.s,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentTabActive: {
+    backgroundColor: c.main,
+  },
+  segmentLabel: {
+    ...t.labelMd,
+    color: c.dim,
+  },
+  segmentLabelActive: {
+    color: c.onMain,
+    fontWeight: '600',
+  },
+  modeHint: {
     ...t.labelSm,
     color: c.dim,
     textAlign: 'center',
