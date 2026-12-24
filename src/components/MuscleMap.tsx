@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Body, { type ExtendedBodyPart } from 'react-native-body-highlighter';
-import { c, radius, space } from '../theme';
+import { c, radius, space, type as t } from '../theme';
 import type { MuscleSlug } from '../types';
 
 export interface MuscleMapProps {
@@ -11,7 +11,7 @@ export interface MuscleMapProps {
 
 const MUSCLE_LABELS: Record<MuscleSlug, string> = {
   abs: 'Abs',
-  adductors: 'Inner thighs',
+  adductors: 'Adductors',
   ankles: 'Ankles',
   biceps: 'Biceps',
   calves: 'Calves',
@@ -35,7 +35,16 @@ const MUSCLE_LABELS: Record<MuscleSlug, string> = {
   'upper-back': 'Upper back',
 };
 
+/**
+ * Reusable front + back muscle diagram using react-native-body-highlighter.
+ * Colors come exclusively from src/theme.ts with thin white anatomical gaps.
+ */
 export function MuscleMap({ primaryMuscles, secondaryMuscles }: MuscleMapProps) {
+  const { width } = useWindowDimensions();
+  // Each Body SVG base width is ~200px at scale=1; fit two large figures cleanly with horizontal padding.
+  const availablePerFigure = Math.max(130, (width - space.page * 2 - space.s) / 2);
+  const scale = Math.min(1.02, Math.max(0.76, availablePerFigure / 190));
+
   const data = useMemo<ExtendedBodyPart[]>(() => {
     const primarySet = new Set(primaryMuscles);
     const items: ExtendedBodyPart[] = [];
@@ -57,6 +66,20 @@ export function MuscleMap({ primaryMuscles, secondaryMuscles }: MuscleMapProps) 
 
   return (
     <View style={styles.container}>
+      <View style={styles.headerRow}>
+        <Text style={styles.sectionLabel}>Focus area</Text>
+        <View style={styles.legend}>
+          <View style={styles.legendItem}>
+            <View style={[styles.dot, { backgroundColor: c.main }]} />
+            <Text style={styles.legendText}>Primary</Text>
+          </View>
+          <View style={styles.legendItem}>
+            <View style={[styles.dot, { backgroundColor: c.mainLight }]} />
+            <Text style={styles.legendText}>Secondary</Text>
+          </View>
+        </View>
+      </View>
+
       <View style={styles.pillRow}>
         {primaryMuscles.map((slug) => (
           <View key={`p-${slug}`} style={styles.pill}>
@@ -72,43 +95,32 @@ export function MuscleMap({ primaryMuscles, secondaryMuscles }: MuscleMapProps) 
         ))}
       </View>
 
-      <View style={styles.diagramCard}>
-        <View style={styles.figuresRow}>
-          <View style={styles.figureCol}>
-            <Body
-              data={data}
-              side="front"
-              scale={0.78}
-              colors={[c.mainLight, c.main]}
-              defaultFill={c.bodyBase}
-              defaultStroke={c.bodyStroke}
-              border={c.bodyStroke}
-            />
-            <Text style={styles.viewLabel}>Front</Text>
-          </View>
-          <View style={styles.figureCol}>
-            <Body
-              data={data}
-              side="back"
-              scale={0.78}
-              colors={[c.mainLight, c.main]}
-              defaultFill={c.bodyBase}
-              defaultStroke={c.bodyStroke}
-              border={c.bodyStroke}
-            />
-            <Text style={styles.viewLabel}>Back</Text>
-          </View>
+      <View style={styles.figuresRow}>
+        <View style={styles.figureCol}>
+          <Body
+            data={data}
+            side="front"
+            scale={scale}
+            colors={[c.mainLight, c.main]}
+            defaultFill={c.bodyBase}
+            defaultStroke={c.bodyStroke}
+            defaultStrokeWidth={1.2}
+            border={c.bodyStroke}
+          />
+          <Text style={styles.viewLabel}>Front</Text>
         </View>
-
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <View style={[styles.dot, { backgroundColor: c.main }]} />
-            <Text style={styles.legendText}>Primary</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.dot, { backgroundColor: c.mainLight }]} />
-            <Text style={styles.legendText}>Secondary</Text>
-          </View>
+        <View style={styles.figureCol}>
+          <Body
+            data={data}
+            side="back"
+            scale={scale}
+            colors={[c.mainLight, c.main]}
+            defaultFill={c.bodyBase}
+            defaultStroke={c.bodyStroke}
+            defaultStrokeWidth={1.2}
+            border={c.bodyStroke}
+          />
+          <Text style={styles.viewLabel}>Back</Text>
         </View>
       </View>
     </View>
@@ -119,6 +131,31 @@ const styles = StyleSheet.create({
   container: {
     gap: space.m,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: space.s,
+  },
+  sectionLabel: {
+    ...t.labelLg,
+    color: c.primary,
+  },
+  legend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+  },
+  legendText: {
+    ...t.labelSm,
+    color: c.dim,
+  },
   pillRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -127,64 +164,35 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: space.s,
     backgroundColor: c.surface,
     borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingHorizontal: space.m,
+    paddingVertical: 5,
   },
   dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
   },
   pillText: {
+    ...t.labelMd,
     color: c.text,
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  diagramCard: {
-    backgroundColor: c.surface,
-    borderRadius: radius.l,
-    paddingVertical: space.m,
-    paddingHorizontal: space.s,
-    gap: space.m,
-    alignItems: 'center',
   },
   figuresRow: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
-    width: '100%',
+    justifyContent: 'space-around',
+    alignItems: 'flex-start',
+    paddingVertical: space.xs,
+    gap: space.s,
   },
   figureCol: {
+    flex: 1,
     alignItems: 'center',
     gap: space.xs,
   },
   viewLabel: {
+    ...t.labelSm,
     color: c.dim,
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  legend: {
-    flexDirection: 'row',
-    gap: space.l,
-    paddingTop: space.xs,
-    borderTopWidth: 1,
-    borderTopColor: c.line,
-    width: '85%',
-    justifyContent: 'center',
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  legendText: {
-    color: c.dim,
-    fontSize: 13,
-    fontWeight: '500',
   },
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { exerciseAnimations } from '../animations';
-import { c, radius, space } from '../theme';
+import { c, radius, space, type as t } from '../theme';
 import type { ExerciseType } from '../types';
 
 export interface ExerciseAnimationProps {
@@ -106,7 +106,7 @@ export function ExerciseAnimation({
       accessibilityLabel={`No demo yet for ${exerciseName}`}
     >
       <View style={styles.iconRing}>
-        <Ionicons name={iconForType(type)} size={30} color={c.main} />
+        <Ionicons name={iconForType(type)} size={28} color={c.primary} />
       </View>
       <Text style={styles.placeholderLabel}>No demo yet</Text>
       <Text style={styles.placeholderSub} numberOfLines={2}>
@@ -122,12 +122,12 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    aspectRatio: 4 / 3,
-    borderRadius: radius.l,
-    borderWidth: 1,
-    borderColor: c.line,
-    backgroundColor: c.surface,
+    height: 224,
+    borderRadius: radius.xl,
+    backgroundColor: c.mainSoft,
     overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   layer: {
     ...StyleSheet.absoluteFill,
@@ -137,36 +137,32 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   credit: {
+    ...t.labelSm,
     color: c.dim,
-    fontSize: 12,
     textAlign: 'right',
   },
   placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: space.l,
+    padding: space.xl,
     gap: space.s,
+    borderWidth: 1,
+    borderColor: c.line,
     borderStyle: 'dashed',
   },
   iconRing: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: c.line,
+    width: 56,
+    height: 56,
+    borderRadius: radius.pill,
+    backgroundColor: c.card,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: c.bg,
   },
   placeholderLabel: {
+    ...t.titleMd,
     color: c.text,
-    fontSize: 16,
-    fontWeight: '700',
   },
   placeholderSub: {
+    ...t.bodyMd,
     color: c.dim,
-    fontSize: 13,
-    lineHeight: 18,
     textAlign: 'center',
   },
 });
