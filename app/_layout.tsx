@@ -9,6 +9,7 @@ export default function Root() {
       <Stack screenOptions={{ headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="workout/[id]" options={{ title: '' }} />
+        <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
       </Stack>
     </>
   );
