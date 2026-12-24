@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { ExerciseAnimation } from '../../src/components/ExerciseAnimation';
-import { categoryMap, getExercise, getWorkoutsContaining } from '../../src/data';
+import { MuscleMap } from '../../src/components/MuscleMap';
+import { getExercise, getWorkoutsContaining } from '../../src/data';
 import {
   difficultyLabel,
   equipmentLabel,
@@ -10,11 +12,20 @@ import {
   formatRest,
   typeLabel,
 } from '../../src/exercise-utils';
-import { c, space } from '../../src/theme';
+import { c, radius, space } from '../../src/theme';
 import { Badge, Empty, s } from '../../src/ui';
+
+type DetailTab = 'animation' | 'muscles' | 'howto';
+
+const DETAIL_TABS: { id: DetailTab; label: string }[] = [
+  { id: 'animation', label: 'Animation' },
+  { id: 'muscles', label: 'Muscles' },
+  { id: 'howto', label: 'How to do' },
+];
 
 export default function ExerciseDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const [activeTab, setActiveTab] = useState<DetailTab>('animation');
   const exercise = id ? getExercise(id) : undefined;
 
   if (!exercise) {
@@ -28,8 +39,6 @@ export default function ExerciseDetail() {
     );
   }
 
-  const primaryCategory = exercise.categories[0];
-  const accentColor = primaryCategory ? categoryMap[primaryCategory].color : c.main;
   const memberWorkouts = getWorkoutsContaining(exercise.id);
 
   return (
@@ -37,103 +46,146 @@ export default function ExerciseDetail() {
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={styles.content}
     >
-      <ExerciseAnimation
-        exerciseId={exercise.id}
-        exerciseName={exercise.name}
-        type={exercise.type}
-        accentColor={accentColor}
-      />
-
       <View style={{ gap: space.s }}>
-        <Text style={s.h1} selectable>{exercise.name}</Text>
+        <Text style={s.h1} selectable>
+          {exercise.name}
+        </Text>
         <View style={s.badgeRow}>
-          <Badge label={typeLabel(exercise.type)} color={accentColor} />
-          <Badge label={formatPrescription(exercise)} color={accentColor} />
+          <Badge label={typeLabel(exercise.type)} accent />
+          <Badge label={formatPrescription(exercise)} accent />
           <Badge label={formatRest(exercise.defaultRestSeconds)} />
           <Badge label={difficultyLabel(exercise.difficulty)} />
           <Badge label={equipmentLabel(exercise.equipment)} />
         </View>
       </View>
 
-      <View style={s.card}>
-        <Text style={[s.h2, { color: accentColor }]}>Muscles worked</Text>
-        <Text style={s.body}>{exercise.muscles.join(' · ')}</Text>
+      <View style={styles.segmented} accessibilityRole="tablist">
+        {DETAIL_TABS.map((tab) => {
+          const selected = activeTab === tab.id;
+          return (
+            <Pressable
+              key={tab.id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected }}
+              onPress={() => setActiveTab(tab.id)}
+              style={[styles.segmentTab, selected && styles.segmentTabActive]}
+            >
+              <Text style={[styles.segmentLabel, selected && styles.segmentLabelActive]}>
+                {tab.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
 
-      <View style={s.card}>
-        <Text style={[s.h2, { color: accentColor }]}>Instructions</Text>
-        <View style={styles.list}>
-          {exercise.instructions.map((step, index) => (
-            <View key={step} style={styles.stepRow}>
-              <View style={[styles.stepNumber, { borderColor: accentColor }]}>
-                <Text style={[styles.stepNumberText, { color: accentColor }]}>{index + 1}</Text>
-              </View>
-              <Text style={[s.body, { flex: 1 }]}>{step}</Text>
+      {activeTab === 'animation' ? (
+        <View style={styles.tabPanel}>
+          <ExerciseAnimation
+            exerciseId={exercise.id}
+            exerciseName={exercise.name}
+            type={exercise.type}
+          />
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Quick summary</Text>
+            <View style={styles.summaryRow}>
+              <Text style={s.dim}>Default target</Text>
+              <Text style={s.rowTitle}>{formatPrescription(exercise)}</Text>
             </View>
-          ))}
-        </View>
-      </View>
-
-      <View style={s.card}>
-        <View style={styles.headingRow}>
-          <Ionicons name="leaf-outline" size={18} color={accentColor} />
-          <Text style={[s.h2, { color: accentColor }]}>Breathing</Text>
-        </View>
-        <Text style={s.body}>{exercise.breathing}</Text>
-      </View>
-
-      <View style={s.card}>
-        <View style={styles.headingRow}>
-          <Ionicons name="alert-circle-outline" size={18} color={accentColor} />
-          <Text style={[s.h2, { color: accentColor }]}>Common mistakes</Text>
-        </View>
-        <View style={styles.list}>
-          {exercise.commonMistakes.map((mistake) => (
-            <View key={mistake} style={styles.bulletRow}>
-              <Text style={[styles.bullet, { color: accentColor }]}>•</Text>
-              <Text style={[s.body, { flex: 1 }]}>{mistake}</Text>
+            <View style={styles.summaryRow}>
+              <Text style={s.dim}>Default rest</Text>
+              <Text style={s.rowTitle}>{formatRest(exercise.defaultRestSeconds)}</Text>
             </View>
-          ))}
-        </View>
-      </View>
-
-      <View style={s.card}>
-        <View style={styles.headingRow}>
-          <Ionicons name="shield-checkmark-outline" size={18} color={accentColor} />
-          <Text style={[s.h2, { color: accentColor }]}>Safety notes</Text>
-        </View>
-        <View style={styles.list}>
-          {exercise.safetyNotes.map((note) => (
-            <View key={note} style={styles.bulletRow}>
-              <Text style={[styles.bullet, { color: accentColor }]}>•</Text>
-              <Text style={[s.body, { flex: 1 }]}>{note}</Text>
+            <View style={styles.summaryRow}>
+              <Text style={s.dim}>Equipment</Text>
+              <Text style={s.rowTitle}>{equipmentLabel(exercise.equipment)}</Text>
             </View>
-          ))}
+          </View>
         </View>
-      </View>
+      ) : null}
 
-      <View style={s.card}>
-        <View style={styles.headingRow}>
-          <Ionicons name="trending-down-outline" size={18} color={accentColor} />
-          <Text style={[s.h2, { color: accentColor }]}>Easier modification</Text>
+      {activeTab === 'muscles' ? (
+        <View style={styles.tabPanel}>
+          <Text style={styles.sectionLabel}>Focus area</Text>
+          <MuscleMap
+            primaryMuscles={exercise.primaryMuscles}
+            secondaryMuscles={exercise.secondaryMuscles}
+          />
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Common mistakes</Text>
+            <View style={styles.list}>
+              {exercise.commonMistakes.map((mistake, index) => (
+                <View key={mistake} style={styles.stepRow}>
+                  <View style={styles.stepBadge}>
+                    <Text style={styles.stepBadgeText}>{index + 1}</Text>
+                  </View>
+                  <Text style={[s.body, { flex: 1 }]}>{mistake}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
         </View>
-        <Text style={s.body}>{exercise.easierModification}</Text>
-      </View>
+      ) : null}
+
+      {activeTab === 'howto' ? (
+        <View style={styles.tabPanel}>
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Instructions</Text>
+            <View style={styles.list}>
+              {exercise.instructions.map((step, index) => (
+                <View key={step} style={styles.stepRow}>
+                  <View style={styles.stepBadge}>
+                    <Text style={styles.stepBadgeText}>{index + 1}</Text>
+                  </View>
+                  <Text style={[s.body, { flex: 1 }]}>{step}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Breathing</Text>
+            <Text style={s.body}>{exercise.breathing}</Text>
+          </View>
+
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Safety notes</Text>
+            <View style={styles.list}>
+              {exercise.safetyNotes.map((note) => (
+                <View key={note} style={styles.bulletRow}>
+                  <View style={styles.bulletDot} />
+                  <Text style={[s.body, { flex: 1 }]}>{note}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.infoBlock}>
+            <Text style={styles.sectionLabel}>Easier modification</Text>
+            <Text style={s.body}>{exercise.easierModification}</Text>
+          </View>
+        </View>
+      ) : null}
 
       {memberWorkouts.length > 0 ? (
-        <View style={s.card}>
-          <Text style={[s.h2, { color: accentColor }]}>In these workouts</Text>
-          <View style={styles.list}>
-            {memberWorkouts.map((workout) => (
+        <View style={styles.infoBlock}>
+          <Text style={styles.sectionLabel}>In these workouts</Text>
+          <View>
+            {memberWorkouts.map((workout, index) => (
               <Pressable
                 key={workout.id}
                 accessibilityRole="button"
                 onPress={() => router.push(`/workout/${workout.id}`)}
-                style={({ pressed }) => [styles.workoutLink, pressed && { opacity: 0.7 }]}
+                style={({ pressed }) => [
+                  styles.workoutLink,
+                  index < memberWorkouts.length - 1 && styles.dividerBottom,
+                  pressed && { opacity: 0.7 },
+                ]}
               >
-                <Ionicons name={workout.icon} size={20} color={workout.color} />
-                <Text style={[s.body, { flex: 1 }]}>{workout.name}</Text>
-                <Ionicons name="chevron-forward" size={18} color={c.dim} />
+                <View style={styles.workoutIconBox}>
+                  <Ionicons name={workout.icon} size={18} color={c.main} />
+                </View>
+                <Text style={[s.rowTitle, { flex: 1 }]}>{workout.name}</Text>
+                <Ionicons name="chevron-forward" size={18} color={c.iconMuted} />
               </Pressable>
             ))}
           </View>
@@ -151,32 +203,75 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: space.m,
-    gap: space.m,
+    gap: space.l,
     paddingBottom: 48,
   },
-  list: {
+  segmented: {
+    flexDirection: 'row',
+    backgroundColor: c.surface,
+    borderRadius: radius.pill,
+    padding: 4,
+    gap: 4,
+  },
+  segmentTab: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentTabActive: {
+    backgroundColor: c.main,
+  },
+  segmentLabel: {
+    color: c.dim,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  segmentLabelActive: {
+    color: c.onMain,
+    fontWeight: '700',
+  },
+  tabPanel: {
+    gap: space.l,
+  },
+  infoBlock: {
     gap: space.s,
   },
-  headingRow: {
+  sectionLabel: {
+    color: c.main,
+    fontSize: 13,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.7,
+  },
+  summaryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.s,
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: c.line,
+  },
+  list: {
+    gap: space.m,
   },
   stepRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: space.s,
   },
-  stepNumber: {
+  stepBadge: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    borderWidth: 1,
+    backgroundColor: c.mainSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  stepNumberText: {
+  stepBadgeText: {
+    color: c.main,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -185,15 +280,29 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: space.s,
   },
-  bullet: {
-    fontSize: 18,
-    lineHeight: 22,
-    fontWeight: '700',
+  bulletDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: c.main,
+    marginTop: 8,
   },
   workoutLink: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.s,
-    paddingVertical: 6,
+    gap: space.m,
+    paddingVertical: 12,
+  },
+  workoutIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.s,
+    backgroundColor: c.mainSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dividerBottom: {
+    borderBottomWidth: 1,
+    borderBottomColor: c.line,
   },
 });

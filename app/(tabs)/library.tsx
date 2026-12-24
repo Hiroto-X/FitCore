@@ -3,10 +3,10 @@ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { CategoryId, ExerciseType, categories, categoryMap, exercises } from '../../src/data';
+import { CategoryId, ExerciseType, categories, exercises } from '../../src/data';
 import { filterExercises } from '../../src/exercise-utils';
 import { Chip, Empty, ExerciseRow, s } from '../../src/ui';
-import { c, space } from '../../src/theme';
+import { c, radius, space } from '../../src/theme';
 
 const TYPE_OPTIONS: { id: ExerciseType | 'all'; label: string }[] = [
   { id: 'all', label: 'All types' },
@@ -75,7 +75,6 @@ export default function Library() {
               key={cat.id}
               label={cat.shortName}
               selected={category === cat.id}
-              accentColor={cat.color}
               onPress={() => setCategory(cat.id)}
             />
           ))}
@@ -108,17 +107,13 @@ export default function Library() {
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}
-        renderItem={({ item }) => {
-          const primaryCategory = category !== 'all' ? category : item.categories[0];
-          const accentColor = primaryCategory ? categoryMap[primaryCategory].color : c.main;
-          return (
-            <ExerciseRow
-              exercise={item}
-              accentColor={accentColor}
-              onPress={() => router.push(`/exercise/${item.id}`)}
-            />
-          );
-        }}
+        renderItem={({ item, index }) => (
+          <ExerciseRow
+            exercise={item}
+            showDivider={index < filtered.length - 1}
+            onPress={() => router.push(`/exercise/${item.id}`)}
+          />
+        )}
         ListEmptyComponent={
           <Empty
             title="No matching exercises"
@@ -141,17 +136,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.m,
     paddingBottom: space.s,
     gap: space.s,
+    borderBottomWidth: 1,
+    borderBottomColor: c.line,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s,
-    backgroundColor: c.card,
-    borderWidth: 1,
-    borderColor: c.line,
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: c.surface,
+    borderRadius: radius.m,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   searchInput: {
     flex: 1,
@@ -166,8 +161,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: space.m,
-    paddingTop: space.s,
-    paddingBottom: space.l,
-    gap: space.s,
+    paddingBottom: space.xl,
   },
 });

@@ -74,7 +74,6 @@ export interface Section {
 export interface Workout {
   id: CategoryId;
   name: string;
-  color: string;
   icon: 'walk' | 'barbell' | 'body' | 'flame';
   sections: Section[];
 }

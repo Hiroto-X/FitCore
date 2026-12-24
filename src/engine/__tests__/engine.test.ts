@@ -25,6 +25,8 @@ function makeFixture() {
     equipment: 'none',
     difficulty: 'beginner',
     muscles: ['Quads'],
+    primaryMuscles: ['quadriceps'],
+    secondaryMuscles: [],
     perSide: false,
     defaultReps: 10,
     secondsPerRep: 2,
@@ -44,6 +46,8 @@ function makeFixture() {
     equipment: 'none',
     difficulty: 'beginner',
     muscles: ['Glutes'],
+    primaryMuscles: ['gluteal'],
+    secondaryMuscles: [],
     perSide: true,
     defaultReps: 6,
     secondsPerRep: 2.5,
@@ -63,6 +67,8 @@ function makeFixture() {
     equipment: 'none',
     difficulty: 'beginner',
     muscles: ['Core'],
+    primaryMuscles: ['abs'],
+    secondaryMuscles: [],
     perSide: false,
     defaultSeconds: 30,
     defaultRestSeconds: 20,
@@ -81,6 +87,8 @@ function makeFixture() {
     equipment: 'wall',
     difficulty: 'beginner',
     muscles: ['Quads'],
+    primaryMuscles: ['quadriceps'],
+    secondaryMuscles: [],
     perSide: true,
     defaultSeconds: 25,
     defaultRestSeconds: 10,
@@ -101,7 +109,6 @@ function makeFixture() {
   const workout: Workout = {
     id: 'lower',
     name: 'Test Workout',
-    color: '#3DDCC4',
     icon: 'walk',
     sections: [
       {
@@ -189,7 +196,6 @@ describe('START and idle guards', () => {
     const workout: Workout = {
       id: 'lower',
       name: 'Reps Only',
-      color: '#3DDCC4',
       icon: 'walk',
       sections: [{ name: 'Main workout', items: [{ exerciseId: repSingle.id }] }],
     };
@@ -204,7 +210,6 @@ describe('START and idle guards', () => {
     const empty: Workout = {
       id: 'core',
       name: 'Empty',
-      color: '#B48CFF',
       icon: 'flame',
       sections: [],
     };
@@ -363,7 +368,6 @@ describe('PAUSE and RESUME', () => {
     const workout: Workout = {
       id: 'lower',
       name: 'Reps Only',
-      color: '#3DDCC4',
       icon: 'walk',
       sections: [{ name: 'Main workout', items: [{ exerciseId: repSingle.id }] }],
     };
@@ -390,7 +394,6 @@ describe('returning from background (multi-step fast-forward)', () => {
     const workout: Workout = {
       id: 'core',
       name: 'All Timed',
-      color: '#B48CFF',
       icon: 'flame',
       sections: [
         { name: 'Main workout', items: [{ exerciseId: timedSingle.id }] }, // 30s + 20s rest

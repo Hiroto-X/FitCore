@@ -33,10 +33,10 @@ export type {
 } from './types';
 
 export const categories: CategoryMeta[] = [
-  { id: 'lower', name: 'Lower body', shortName: 'Lower body', color: '#3DDCC4', icon: 'walk' },
-  { id: 'chest', name: 'Chest and arms', shortName: 'Chest & arms', color: '#FF7A90', icon: 'barbell' },
-  { id: 'back', name: 'Back, shoulders and forearms', shortName: 'Back & shoulders', color: '#FFC15E', icon: 'body' },
-  { id: 'core', name: 'Abs and core', shortName: 'Abs & core', color: '#B48CFF', icon: 'flame' },
+  { id: 'lower', name: 'Lower body', shortName: 'Lower body', icon: 'walk' },
+  { id: 'chest', name: 'Chest and arms', shortName: 'Chest & arms', icon: 'barbell' },
+  { id: 'back', name: 'Back, shoulders and forearms', shortName: 'Back & shoulders', icon: 'body' },
+  { id: 'core', name: 'Abs and core', shortName: 'Abs & core', icon: 'flame' },
 ];
 
 export const categoryMap: Record<CategoryId, CategoryMeta> = {
@@ -60,7 +60,6 @@ function makeWorkout(
   return {
     id,
     name: meta.name,
-    color: meta.color,
     icon: meta.icon,
     sections: [
       makeSection('Warm-up', warm),
