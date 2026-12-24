@@ -15,8 +15,15 @@ export default function Root() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="workout/[id]" options={{ title: '' }} />
-        <Stack.Screen name="exercise/[id]" options={{ title: '' }} />
+        <Stack.Screen name="workout/[id]" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="exercise/[id]"
+          options={{
+            headerShown: false,
+            presentation: 'modal',
+            contentStyle: { backgroundColor: c.scrim },
+          }}
+        />
       </Stack>
     </>
   );
