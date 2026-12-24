@@ -35,9 +35,16 @@ export default function Library() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: top + space.m }]}>
+    <View style={[styles.container, { paddingTop: top + space.xl }]}>
       <View style={styles.header}>
-        <Text style={s.h1}>Library</Text>
+        <View style={styles.titleRow}>
+          <Text style={s.h1}>Library</Text>
+          <Text style={s.dimTabular}>
+            {filtered.length} {filtered.length === 1 ? 'exercise' : 'exercises'}
+            {hasFilters ? ` of ${exercises.length}` : ''}
+          </Text>
+        </View>
+
         <View style={styles.searchBox}>
           <Ionicons name="search" size={18} color={c.dim} />
           <TextInput
@@ -95,11 +102,6 @@ export default function Library() {
             />
           ))}
         </ScrollView>
-
-        <Text style={s.dim}>
-          {filtered.length} {filtered.length === 1 ? 'exercise' : 'exercises'}
-          {hasFilters ? ` of ${exercises.length}` : ''}
-        </Text>
       </View>
 
       <FlatList
@@ -107,13 +109,25 @@ export default function Library() {
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.listContent}
-        renderItem={({ item, index }) => (
-          <ExerciseRow
-            exercise={item}
-            showDivider={index < filtered.length - 1}
-            onPress={() => router.push(`/exercise/${item.id}`)}
-          />
-        )}
+        renderItem={({ item, index }) => {
+          const isFirst = index === 0;
+          const isLast = index === filtered.length - 1;
+          return (
+            <View
+              style={[
+                styles.rowCardSlice,
+                isFirst && styles.rowCardTop,
+                isLast && styles.rowCardBottom,
+              ]}
+            >
+              <ExerciseRow
+                exercise={item}
+                showDivider={!isLast}
+                onPress={() => router.push(`/exercise/${item.id}`)}
+              />
+            </View>
+          );
+        }}
         ListEmptyComponent={
           <Empty
             title="No matching exercises"
@@ -133,34 +147,56 @@ const styles = StyleSheet.create({
     backgroundColor: c.bg,
   },
   header: {
-    paddingHorizontal: space.m,
-    paddingBottom: space.s,
-    gap: space.s,
-    borderBottomWidth: 1,
-    borderBottomColor: c.line,
+    paddingHorizontal: space.page,
+    paddingBottom: space.l,
+    gap: space.m,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: space.m,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.s,
-    backgroundColor: c.surface,
-    borderRadius: radius.m,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    backgroundColor: c.card,
+    borderWidth: 1,
+    borderColor: c.line,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.l,
+    paddingVertical: space.m,
   },
   searchInput: {
     flex: 1,
     color: c.text,
-    fontSize: 15,
+    fontSize: 14,
     padding: 0,
   },
   chipRow: {
     flexDirection: 'row',
     gap: space.s,
-    paddingVertical: 2,
   },
   listContent: {
+    paddingHorizontal: space.page,
+    paddingBottom: space.section,
+  },
+  rowCardSlice: {
+    backgroundColor: c.card,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: c.line,
     paddingHorizontal: space.m,
-    paddingBottom: space.xl,
+  },
+  rowCardTop: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+  },
+  rowCardBottom: {
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
   },
 });
