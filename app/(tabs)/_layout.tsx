@@ -22,8 +22,8 @@ export default function Layout() {
           borderTopColor: c.line,
           borderTopWidth: 1,
           paddingTop: 6,
-          paddingBottom: 6,
-          height: 62,
+          paddingBottom: 10,
+          height: 68,
         },
         tabBarLabelStyle: {
           ...t.labelSm,

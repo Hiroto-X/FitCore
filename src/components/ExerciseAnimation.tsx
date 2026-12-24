@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 224,
     borderRadius: radius.xl,
-    backgroundColor: c.mainSoft,
+    backgroundColor: c.demoBg,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -144,6 +144,7 @@ const styles = StyleSheet.create({
   placeholder: {
     padding: space.xl,
     gap: space.s,
+    backgroundColor: c.mainSoft,
     borderWidth: 1,
     borderColor: c.line,
     borderStyle: 'dashed',

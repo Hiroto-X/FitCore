@@ -26,6 +26,7 @@ export const c = {
   mainPressed: '#0049BE',
   mainLight: '#7FA6FF',
   mainSoft: '#EEF0FF',
+  demoBg: '#D6EFFD',
   secondaryContainer: '#DBE1FF',
   onSecondaryContainer: '#182D62',
   onMain: '#FFFFFF',
