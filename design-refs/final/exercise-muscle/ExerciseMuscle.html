@@ -1,0 +1,400 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FitCore — Muscle Tab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="5d5a5c85bd8e0c8b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-secondary': '#7FA6FF',
+        'accent-tint': '#EEF0FF',
+        'light-primary': '#0049BE',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D61E7',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#495C94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DBE1FF',
+        'light-on-secondary-container': '#182D62',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#191B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FE',
+        'light-surface-container': '#EDEDF8',
+        'light-surface-container-high': '#E7E7F3',
+        'light-surface-container-highest': '#E1E2ED',
+        'light-on-surface': '#191B23',
+        'light-surface-variant': '#DFE2F3',
+        'light-on-surface-variant': '#424654',
+        'light-outline': '#737686',
+        'light-outline-variant': '#C3C6D7',
+        'dark-primary': '#B3C5FF',
+        'dark-on-primary': '#002A76',
+        'dark-primary-container': '#1D61E7',
+        'dark-on-primary-container': '#E8EBFF',
+        'dark-secondary': '#B3C5FF',
+        'dark-on-secondary': '#182D62',
+        'dark-secondary-container': '#30447A',
+        'dark-on-secondary-container': '#DBE1FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E1E2ED',
+        'dark-surface': '#11131B',
+        'dark-surface-container-lowest': '#0C0E15',
+        'dark-surface-container-low': '#191B23',
+        'dark-surface-container': '#1D1F27',
+        'dark-surface-container-high': '#282A32',
+        'dark-surface-container-highest': '#32343D',
+        'dark-on-surface': '#E1E2ED',
+        'dark-surface-variant': '#424654',
+        'dark-on-surface-variant': '#C3C6D7',
+        'dark-outline': '#8D90A0',
+        'dark-outline-variant': '#424654',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Afacad Flux"', 'sans-serif'],
+        'headline': ['"Afacad Flux"', 'sans-serif'],
+        'title': ['"Afacad Flux"', 'sans-serif'],
+        'body': ['"Radio Canada Big"', 'sans-serif'],
+        'label': ['"Radio Canada Big"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Radio+Canada+Big:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-on-surface/40 text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto pt-gutter-xl flex flex-col">
+
+    <!-- Exercise Bottom Sheet (Muscle Tab Active) -->
+    <div role="dialog" aria-modal="true" aria-labelledby="sheet-title" class="flex-1 rounded-t-xl bg-light-surface-container-lowest flex flex-col justify-between overflow-hidden">
+
+      <!-- Sheet Top Content -->
+      <div class="px-page-margin pt-gutter-xl pb-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Sheet Header -->
+        <header class="flex items-center justify-between gap-gutter-md">
+          <h1 id="sheet-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Jumping Jacks</h1>
+          <button data-component-id="button-icon-subtle" data-component-type="button" data-component-variant="icon" type="button" aria-label="Swap exercise" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-low text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-secondary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+          </button>
+        </header>
+
+        <!-- Segmented Tabs: Muscle Active -->
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+          <div role="tablist" aria-label="Exercise details" class="grid grid-cols-3 rounded-full bg-light-surface-container p-gutter-xs">
+            <button role="tab" id="tab-animation" aria-selected="false" aria-controls="panel-animation" tabindex="-1" class="rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-light-on-surface">
+              <span data-design-text-token="label-md">Animation</span>
+            </button>
+            <button role="tab" id="tab-muscle" aria-selected="true" aria-controls="panel-muscle" tabindex="0" class="rounded-full bg-light-primary-container text-light-on-primary-container py-gutter-sm px-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">Muscle</span>
+            </button>
+            <button role="tab" id="tab-howto" aria-selected="false" aria-controls="panel-howto" tabindex="-1" class="rounded-full text-light-on-surface-variant py-gutter-sm px-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change hover:text-light-on-surface">
+              <span data-design-text-token="label-md">How to do</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Focus Area Chips -->
+        <section aria-label="Focus area" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">Focus area</h2>
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-primary-container" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Primary</span>
+              </span>
+              <span class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent-secondary" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Secondary</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-sm">
+            <!-- Primary Muscles (Strong Blue) -->
+            <!-- COMPONENT: chip-with-icon -->
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary-container shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Shoulders</span>
+            </span>
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary-container shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Quadriceps</span>
+            </span>
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-light-primary-container shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Adductors</span>
+            </span>
+
+            <!-- Secondary Muscles (Light Blue) -->
+            <!-- COMPONENT: chip-with-icon-secondary -->
+            <span data-component-id="chip-with-icon-secondary" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-secondary shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Chest</span>
+            </span>
+            <span data-component-id="chip-with-icon-secondary" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-secondary shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Glutes</span>
+            </span>
+            <span data-component-id="chip-with-icon-secondary" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-low text-light-on-surface px-gutter-md py-gutter-xs font-label text-label-md">
+              <span class="w-2.5 h-2.5 rounded-full bg-accent-secondary shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">Calves</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- Front & Back Body Muscle Diagrams -->
+        <section aria-label="Muscle anatomy diagrams" class="grid grid-cols-2 gap-gutter-sm py-gutter-xs">
+          <!-- Front Body -->
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <svg viewBox="0 0 180 340" class="w-full max-w-[172px] h-auto" role="img" aria-label="Front body muscle diagram highlighting shoulders, quadriceps, and adductors in strong blue, and chest and calves in light blue">
+              <g class="stroke-light-surface-container-lowest" stroke-width="1.8" stroke-linejoin="round">
+                <!-- Head & Jaw -->
+                <path d="M90 10 C80 10 74 17 75 27 C75 33 78 39 83 42 L90 44 L97 42 C102 39 105 33 105 27 C106 17 100 10 90 10 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Neck (Sternocleidomastoid) -->
+                <path d="M81 42 L76 58 L89 60 L86 44 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M99 42 L104 58 L91 60 L94 44 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Upper Trapezius -->
+                <path d="M76 50 L54 60 L74 62 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M104 50 L126 60 L106 62 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Shoulders / Deltoids (Primary - Strong Blue) -->
+                <path d="M54 60 C42 63 36 74 38 89 L53 84 L58 63 Z" class="fill-light-primary-container"></path>
+                <path d="M126 60 C138 63 144 74 142 89 L127 84 L122 63 Z" class="fill-light-primary-container"></path>
+
+                <!-- Chest / Pectorals (Secondary - Light Blue) -->
+                <path d="M59 62 L89 63 L89 88 C75 91 61 86 57 76 Z" class="fill-accent-secondary"></path>
+                <path d="M121 62 L91 63 L91 88 C105 91 119 86 123 76 Z" class="fill-accent-secondary"></path>
+
+                <!-- Upper & Mid Abs -->
+                <path d="M71 90 L89 90 L89 103 L72 103 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M91 90 L109 90 L108 103 L91 103 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M72 104 L89 104 L89 117 L73 117 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M91 104 L108 104 L107 117 L91 117 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M73 118 L89 118 L89 131 L75 131 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M91 118 L107 118 L105 131 L91 131 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Lower Abs -->
+                <path d="M76 132 L89 132 L89 152 L82 148 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M104 132 L91 132 L91 152 L98 148 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Serratus & Obliques -->
+                <path d="M58 84 L69 91 L69 104 L59 98 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M122 84 L111 91 L111 104 L121 98 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M59 100 L70 106 L72 130 L62 126 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M121 100 L110 106 L108 130 L118 126 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M62 128 L74 133 L80 150 L62 142 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M118 128 L106 133 L100 150 L118 142 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Upper Arms (Biceps / Brachialis) -->
+                <path d="M38 91 L52 86 L49 122 L35 118 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M142 91 L128 86 L131 122 L145 118 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Forearms -->
+                <path d="M34 120 L48 124 L37 162 L24 156 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M146 120 L132 124 L143 162 L156 156 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Hands -->
+                <path d="M23 158 L36 164 L31 182 L17 176 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M157 158 L144 164 L149 182 L163 176 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Hip / Pelvis Bridge -->
+                <path d="M62 144 L89 154 L89 164 L64 156 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M118 144 L91 154 L91 164 L116 156 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Quadriceps (Primary - Strong Blue: Vastus Lateralis, Rectus Femoris, Vastus Medialis) -->
+                <path d="M60 154 L68 158 L66 220 L55 212 C53 190 55 170 60 154 Z" class="fill-light-primary-container"></path>
+                <path d="M69 158 L80 163 L76 222 L67 220 Z" class="fill-light-primary-container"></path>
+                <path d="M81 165 L87 166 L82 222 L77 222 Z" class="fill-light-primary-container"></path>
+
+                <path d="M120 154 L112 158 L114 220 L125 212 C127 190 125 170 120 154 Z" class="fill-light-primary-container"></path>
+                <path d="M111 158 L100 163 L104 222 L113 220 Z" class="fill-light-primary-container"></path>
+                <path d="M99 165 L93 166 L98 222 L103 222 Z" class="fill-light-primary-container"></path>
+
+                <!-- Knees -->
+                <path d="M58 216 L78 224 L74 238 L58 232 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M122 216 L102 224 L106 238 L122 232 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Lower Legs: Outer & Inner Calves (Secondary - Light Blue) + Shin (Unworked) -->
+                <path d="M57 235 L66 240 L63 294 L55 288 C51 270 52 250 57 235 Z" class="fill-accent-secondary"></path>
+                <path d="M67 240 L73 241 L69 296 L64 294 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M74 241 L81 240 L76 294 L70 296 Z" class="fill-accent-secondary"></path>
+
+                <path d="M123 235 L114 240 L117 294 L125 288 C129 270 128 250 123 235 Z" class="fill-accent-secondary"></path>
+                <path d="M113 240 L107 241 L111 296 L116 294 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M106 241 L99 240 L104 294 L110 296 Z" class="fill-accent-secondary"></path>
+
+                <!-- Feet -->
+                <path d="M56 292 L74 296 L76 314 L52 314 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M124 292 L106 296 L104 314 L128 314 Z" class="fill-light-surface-container-highest"></path>
+              </g>
+            </svg>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Front</span>
+          </div>
+
+          <!-- Back Body -->
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <svg viewBox="0 0 180 340" class="w-full max-w-[172px] h-auto" role="img" aria-label="Back body muscle diagram highlighting rear shoulders in strong blue, and glutes and calves in light blue">
+              <g class="stroke-light-surface-container-lowest" stroke-width="1.8" stroke-linejoin="round">
+                <!-- Head & Neck -->
+                <path d="M90 10 C80 10 75 17 76 27 C76 33 80 38 84 41 L90 42 L96 41 C100 38 104 33 104 27 C105 17 100 10 90 10 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M82 41 L78 52 L90 54 L102 52 L98 41 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Trapezius (Upper & Mid/Lower) -->
+                <path d="M77 52 L55 58 L89 65 L89 54 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M103 52 L125 58 L91 65 L91 54 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M68 62 L89 66 L89 102 L75 88 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M112 62 L91 66 L91 102 L105 88 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Rear Shoulders / Deltoids (Primary - Strong Blue) -->
+                <path d="M55 58 C42 62 36 74 39 88 L54 83 L60 63 Z" class="fill-light-primary-container"></path>
+                <path d="M125 58 C138 62 144 74 141 88 L126 83 L120 63 Z" class="fill-light-primary-container"></path>
+
+                <!-- Infraspinatus / Teres & Latissimus Dorsi -->
+                <path d="M59 66 L73 84 L58 88 L55 76 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M121 66 L107 84 L122 88 L125 76 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M58 89 L75 90 L89 104 L89 124 L65 118 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M122 89 L105 90 L91 104 L91 124 L115 118 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Lower Back (Erector Spinae) -->
+                <path d="M66 120 L89 126 L89 144 L69 138 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M114 120 L91 126 L91 144 L111 138 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Triceps (Long & Lateral Heads) -->
+                <path d="M39 90 L53 85 L50 122 L35 118 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M141 90 L127 85 L130 122 L145 118 Z" class="fill-light-surface-container-highest"></path>
+                <!-- Forearms & Hands -->
+                <path d="M34 120 L48 124 L37 162 L24 156 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M146 120 L132 124 L143 162 L156 156 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M23 158 L36 164 L31 182 L17 176 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M157 158 L144 164 L149 182 L163 176 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Glutes (Secondary - Light Blue: Gluteus Medius & Maximus) -->
+                <path d="M63 139 L80 144 L64 156 L59 148 Z" class="fill-accent-secondary"></path>
+                <path d="M117 139 L100 144 L116 156 L121 148 Z" class="fill-accent-secondary"></path>
+                <path d="M63 152 L89 146 L88 182 C72 184 58 176 58 162 Z" class="fill-accent-secondary"></path>
+                <path d="M117 152 L91 146 L92 182 C108 184 122 176 122 162 Z" class="fill-accent-secondary"></path>
+
+                <!-- Hamstrings (Biceps Femoris & Semitendinosus) -->
+                <path d="M58 176 L72 183 L69 232 L57 226 C54 208 55 190 58 176 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M73 184 L87 184 L82 232 L70 232 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M122 176 L108 183 L111 232 L123 226 C126 208 125 190 122 176 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M107 184 L93 184 L98 232 L110 232 Z" class="fill-light-surface-container-highest"></path>
+
+                <!-- Calves (Secondary - Light Blue: Gastrocnemius Medial & Lateral Heads) -->
+                <path d="M57 232 L68 235 L66 276 L56 268 C53 254 54 242 57 232 Z" class="fill-accent-secondary"></path>
+                <path d="M69 235 L80 234 L77 274 L67 276 Z" class="fill-accent-secondary"></path>
+                <path d="M123 232 L112 235 L114 276 L124 268 C127 254 126 242 123 232 Z" class="fill-accent-secondary"></path>
+                <path d="M111 235 L100 234 L103 274 L113 276 Z" class="fill-accent-secondary"></path>
+
+                <!-- Achilles / Soleus & Heels -->
+                <path d="M58 272 L75 276 L72 300 L61 300 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M122 272 L105 276 L108 300 L119 300 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M60 302 L73 302 L74 314 L57 314 Z" class="fill-light-surface-container-highest"></path>
+                <path d="M120 302 L107 302 L106 314 L123 314 Z" class="fill-light-surface-container-highest"></path>
+              </g>
+            </svg>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Back</span>
+          </div>
+        </section>
+
+        <!-- Form Tips / Common Mistakes -->
+        <section aria-label="Form tips" class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary">Common mistakes</h2>
+          <div class="flex items-start gap-gutter-md">
+            <span class="w-6 h-6 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-mono text-label-sm shrink-0 mt-0.5 tabular-nums">1</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Landing too hard</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Absorb each jump softly through the balls of your feet with relaxed knees to protect your joints.
+              </p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Sticky Bottom Action Bar: Previous, Next, Close -->
+      <footer class="px-page-margin py-gutter-lg border-t border-light-surface-container bg-light-surface-container-lowest flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <button data-component-id="button-icon-disabled" data-component-type="button" data-component-variant="icon" type="button" disabled aria-label="Previous exercise" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface-variant disabled:opacity-40">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">skip_previous</span>
+          </button>
+
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums px-gutter-xs">1/18</span>
+
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Next exercise" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change ease-state-change hover:bg-light-primary-container hover:text-light-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">skip_next</span>
+          </button>
+        </div>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center rounded-full bg-light-primary-container text-light-on-primary-container px-gutter-xl py-gutter-md font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+          <span data-design-text-token="label-lg">Close</span>
+        </button>
+      </footer>
+
+    </div>
+  </div>
+
+
+</body></html>
