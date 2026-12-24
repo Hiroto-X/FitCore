@@ -48,26 +48,50 @@ export function SectionBar({ w }: { w: Workout }) {
   );
 }
 
-/** Weekly date strip highlighting only real today (no fake completed dots). */
-export function WeekStrip({ days, bordered = true }: { days: WeekDay[]; bordered?: boolean }) {
+/** Weekly date strip highlighting today and real days with saved sessions. */
+export function WeekStrip({
+  days,
+  bordered = true,
+  completedKeys,
+}: {
+  days: WeekDay[];
+  bordered?: boolean;
+  completedKeys?: ReadonlySet<string>;
+}) {
   return (
     <View style={[s.weekStrip, bordered && s.cardBorder]}>
-      {days.map((day) => (
-        <View key={day.key} style={s.weekCol}>
-          <Text style={[s.weekLetter, day.isToday && { color: c.primary }]}>{day.letter}</Text>
-          <View style={[s.weekCircle, day.isToday && { backgroundColor: c.main }]}>
-            <Text
+      {days.map((day) => {
+        const hasActivity = completedKeys?.has(day.key) ?? false;
+        return (
+          <View key={day.key} style={s.weekCol}>
+            <Text style={[s.weekLetter, day.isToday && { color: c.primary }]}>{day.letter}</Text>
+            <View
               style={[
-                s.weekNum,
-                day.isToday && { color: c.onMain, fontWeight: '700' },
+                s.weekCircle,
+                hasActivity && !day.isToday && { backgroundColor: c.mainSoft },
+                day.isToday && { backgroundColor: c.main },
               ]}
             >
-              {day.dayOfMonth}
-            </Text>
+              <Text
+                style={[
+                  s.weekNum,
+                  hasActivity && !day.isToday && { color: c.primary, fontWeight: '700' },
+                  day.isToday && { color: c.onMain, fontWeight: '700' },
+                ]}
+              >
+                {day.dayOfMonth}
+              </Text>
+            </View>
+            <View
+              style={[
+                s.weekDot,
+                hasActivity && { backgroundColor: c.main },
+                day.isToday && !hasActivity && { backgroundColor: c.mainLight },
+              ]}
+            />
           </View>
-          <View style={[s.weekDot, day.isToday && { backgroundColor: c.mainLight }]} />
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }

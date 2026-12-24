@@ -32,7 +32,7 @@ export default function PlayWorkout() {
   const { top, bottom } = useSafeAreaInsets();
   const shouldResume = resume === '1';
 
-  const { ready, state, currentStep, remainingMs, dispatch, saveNow } =
+  const { ready, state, currentStep, remainingMs, settings, dispatch, saveNow } =
     useWorkoutPlayer(id, shouldResume);
 
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
@@ -179,6 +179,7 @@ export default function PlayWorkout() {
                 exerciseId={nextExercise.id}
                 exerciseName={nextExercise.name}
                 type={nextExercise.type}
+                enabled={settings.showDemos}
               />
             </View>
           ) : null}
@@ -302,6 +303,7 @@ export default function PlayWorkout() {
               exerciseId={exercise.id}
               exerciseName={exercise.name}
               type={exercise.type}
+              enabled={settings.showDemos}
             />
 
             <View style={styles.titleBlock}>

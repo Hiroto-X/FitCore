@@ -9,6 +9,7 @@ export interface ExerciseAnimationProps {
   exerciseId: string;
   exerciseName: string;
   type: ExerciseType;
+  enabled?: boolean;
 }
 
 function iconForType(type: ExerciseType): 'repeat' | 'timer-outline' | 'body-outline' {
@@ -26,8 +27,9 @@ export function ExerciseAnimation({
   exerciseId,
   exerciseName,
   type,
+  enabled = true,
 }: ExerciseAnimationProps) {
-  const asset = exerciseAnimations[exerciseId];
+  const asset = enabled ? exerciseAnimations[exerciseId] : undefined;
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -56,6 +58,21 @@ export function ExerciseAnimation({
     loop.start();
     return () => loop.stop();
   }, [asset, progress]);
+
+  if (!enabled) {
+    return (
+      <View
+        style={[styles.container, styles.placeholder]}
+        accessibilityLabel={`Demo hidden for ${exerciseName}`}
+      >
+        <View style={styles.iconRing}>
+          <Ionicons name="eye-off-outline" size={26} color={c.dim} />
+        </View>
+        <Text style={styles.placeholderLabel}>Demos turned off</Text>
+        <Text style={styles.placeholderSub}>Enable exercise demos in Profile settings.</Text>
+      </View>
+    );
+  }
 
   if (asset?.kind === 'poses') {
     const startOpacity = progress.interpolate({

@@ -3,6 +3,11 @@ import * as Haptics from 'expo-haptics';
 
 export type CueKind = 'start' | 'tick' | 'complete' | 'restEnd' | 'finish';
 
+export interface CueOptions {
+  soundEnabled?: boolean;
+  vibrationEnabled?: boolean;
+}
+
 interface WebAudioWindow extends Window {
   AudioContext?: typeof AudioContext;
   webkitAudioContext?: typeof AudioContext;
@@ -49,31 +54,37 @@ function vibrateWeb(pattern: number | number[]): void {
   }
 }
 
-export async function playCue(kind: CueKind): Promise<void> {
+export async function playCue(kind: CueKind, options: CueOptions = {}): Promise<void> {
+  const soundEnabled = options.soundEnabled ?? true;
+  const vibrationEnabled = options.vibrationEnabled ?? true;
+  if (!soundEnabled && !vibrationEnabled) return;
+
   if (Platform.OS === 'web') {
     switch (kind) {
       case 'start':
-        vibrateWeb(40);
-        playWebTone(660, 0.12);
+        if (vibrationEnabled) vibrateWeb(40);
+        if (soundEnabled) playWebTone(660, 0.12);
         return;
       case 'tick':
-        vibrateWeb(20);
-        playWebTone(480, 0.06, 0.05);
+        if (vibrationEnabled) vibrateWeb(20);
+        if (soundEnabled) playWebTone(480, 0.06, 0.05);
         return;
       case 'complete':
-        vibrateWeb([40, 30, 40]);
-        playWebTone(740, 0.14);
+        if (vibrationEnabled) vibrateWeb([40, 30, 40]);
+        if (soundEnabled) playWebTone(740, 0.14);
         return;
       case 'restEnd':
-        vibrateWeb([50, 30, 50]);
-        playWebTone(880, 0.16);
+        if (vibrationEnabled) vibrateWeb([50, 30, 50]);
+        if (soundEnabled) playWebTone(880, 0.16);
         return;
       case 'finish':
-        vibrateWeb([60, 40, 60, 40, 100]);
-        playWebTone(880, 0.22);
+        if (vibrationEnabled) vibrateWeb([60, 40, 60, 40, 100]);
+        if (soundEnabled) playWebTone(880, 0.22);
         return;
     }
   }
+
+  if (!vibrationEnabled) return;
 
   try {
     switch (kind) {

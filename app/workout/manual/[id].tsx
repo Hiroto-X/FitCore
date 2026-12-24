@@ -32,9 +32,13 @@ import {
 } from '../../../src/manual';
 import {
   clearActiveSession,
+  DEFAULT_SETTINGS,
   loadAnyActiveSession,
+  loadStore,
+  recordManualSession,
   saveActiveManualSession,
-} from '../../../src/session-storage';
+} from '../../../src/storage';
+import type { UserSettings } from '../../../src/storage/types';
 import { c, radius, space, type as t } from '../../../src/theme';
 import { Badge, Empty, PrimaryButton, s } from '../../../src/ui';
 
@@ -101,8 +105,19 @@ export default function ManualWorkout() {
 
   const [internal, dispatchInternal] = useReducer(reducer, { ready: false, session: null });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null);
+
+  useEffect(() => {
+    let active = true;
+    void loadStore().then((res) => {
+      if (active && res.ok) setSettings(res.data.settings);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -148,13 +163,14 @@ export default function ManualWorkout() {
 
   const session = internal.session;
 
-  // Persist active manual session; clear when finished.
+  // Persist active manual session; save finished session once to history and clear active.
   useEffect(() => {
     if (!internal.ready || !session) return;
     if (session.status === 'running') {
       void saveActiveManualSession(session);
     } else {
       void clearActiveSession();
+      void recordManualSession(session);
     }
   }, [internal.ready, session]);
 
@@ -167,7 +183,7 @@ export default function ManualWorkout() {
       const now = Date.now();
       setNowMs(now);
       if (session.timer?.endTimeMs !== null && now >= (session.timer?.endTimeMs ?? 0)) {
-        void playCue('complete');
+        void playCue('complete', settings);
       }
       dispatchInternal({ type: 'MANUAL', action: { type: 'TICK_TIMER', now } });
     }, 250);
@@ -255,8 +271,9 @@ export default function ManualWorkout() {
       perSide: exercise.perSide,
       sets: 1,
       targetReps: exercise.type === 'repetition' ? exercise.defaultReps : null,
-      targetSeconds: exercise.type === 'repetition' ? null : exercise.defaultSeconds,
-      restSeconds: exercise.defaultRestSeconds,
+      targetSeconds:
+        exercise.type === 'repetition' ? null : settings.defaultTimerSeconds || exercise.defaultSeconds,
+      restSeconds: settings.defaultRestSeconds ?? exercise.defaultRestSeconds,
     });
   };
 
@@ -349,6 +366,7 @@ export default function ManualWorkout() {
               exerciseId={activeExercise.id}
               exerciseName={activeExercise.name}
               type={activeExercise.type}
+              enabled={settings.showDemos}
             />
 
             <View style={{ gap: space.xs }}>

@@ -14,8 +14,12 @@ import {
 import {
   clearActiveSession,
   loadAnyActiveSession,
+  loadStore,
+  recordGuidedSession,
   saveActiveGuidedSession,
-} from '../session-storage';
+} from '../storage';
+import { DEFAULT_SETTINGS } from '../storage/logic';
+import type { UserSettings } from '../storage/types';
 
 const KEEP_AWAKE_TAG = 'fitcore-guided-workout';
 
@@ -50,9 +54,24 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
     engine: null,
   });
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const prevStepIndexRef = useRef<number | null>(null);
   const prevStatusRef = useRef<string | null>(null);
   const lastTickSecondRef = useRef<number | null>(null);
+  const recordedFinishRef = useRef<string | null>(null);
+
+  // Load saved user preferences for sound, vibration, and demos.
+  useEffect(() => {
+    let active = true;
+    void loadStore().then((res) => {
+      if (active && res.ok) {
+        setSettings(res.data.settings);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Hydrate either a saved session (when resuming) or a brand new started session.
   useEffect(() => {
@@ -88,7 +107,7 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
       setNowMs(now);
       const started = workoutReducer(fresh, { type: 'START', now });
       dispatchInternal({ type: 'HYDRATE', engine: started });
-      void playCue('start');
+      void playCue('start', settings);
     }
 
     void init();
@@ -99,13 +118,18 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
 
   const state = internal.engine;
 
-  // Persist active/paused sessions automatically; clear when finished.
+  // Persist active/paused sessions automatically; save finished session to history once and clear active.
   useEffect(() => {
     if (!internal.ready || !state) return;
     if (state.status === 'running' || state.status === 'paused') {
       void saveActiveGuidedSession(state);
     } else if (state.status === 'finished') {
       void clearActiveSession();
+      const finishKey = `${state.workoutId}:${state.startedAtMs ?? state.endedAtMs ?? 0}`;
+      if (recordedFinishRef.current !== finishKey) {
+        recordedFinishRef.current = finishKey;
+        void recordGuidedSession(state);
+      }
     }
   }, [internal.ready, state]);
 
@@ -127,20 +151,20 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
     const prevStatus = prevStatusRef.current;
 
     if (prevStatus !== null && prevStatus !== 'finished' && state.status === 'finished') {
-      void playCue('finish');
+      void playCue('finish', settings);
     } else if (prevStep !== null && prevStep !== state.currentStepIndex && state.status === 'running') {
       const previousStepObj = state.steps[prevStep];
       if (previousStepObj?.kind === 'rest') {
-        void playCue('restEnd');
+        void playCue('restEnd', settings);
       } else {
-        void playCue('complete');
+        void playCue('complete', settings);
       }
       lastTickSecondRef.current = null;
     }
 
     prevStepIndexRef.current = state.currentStepIndex;
     prevStatusRef.current = state.status;
-  }, [state]);
+  }, [state, settings]);
 
   // Drive timed countdowns and 3-2-1 countdown cues from endTimeMs.
   useEffect(() => {
@@ -156,7 +180,7 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
         const secs = Math.ceil(remaining / 1000);
         if (secs >= 1 && secs <= 3 && lastTickSecondRef.current !== secs) {
           lastTickSecondRef.current = secs;
-          void playCue('tick');
+          void playCue('tick', settings);
         }
       }
       dispatchInternal({ type: 'ENGINE', action: { type: 'TICK', now } });
@@ -183,13 +207,14 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
     setNowMs(now);
     if (type === 'RESTART') {
       lastTickSecondRef.current = null;
-      void playCue('start');
+      recordedFinishRef.current = null;
+      void playCue('start', settings);
     }
     dispatchInternal({
       type: 'ENGINE',
       action: { type, now } as WorkoutEngineAction,
     });
-  }, []);
+  }, [settings]);
 
   const saveNow = useCallback(async () => {
     if (state && (state.status === 'running' || state.status === 'paused')) {
@@ -206,6 +231,7 @@ export function useWorkoutPlayer(workoutId: string | undefined, shouldResume: bo
     currentStep,
     remainingMs,
     nowMs,
+    settings,
     dispatch,
     saveNow,
   };

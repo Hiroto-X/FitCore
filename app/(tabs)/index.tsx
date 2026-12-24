@@ -4,19 +4,25 @@ import { useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Chip, PrimaryButton, Screen, WeekStrip, WorkoutCard, s } from '../../src/ui';
 import { CategoryId, categories, workouts } from '../../src/data';
-import { formatHeaderDate, getCurrentWeekDays } from '../../src/date-utils';
+import { formatHeaderDate, getCurrentWeekDays, toDateKey } from '../../src/date-utils';
 import { getCompletedExercisePosition } from '../../src/guided-utils';
 import { getManualProgress } from '../../src/manual';
 import {
   clearActiveSession,
+  DEFAULT_SETTINGS,
   loadAnyActiveSession,
+  loadStore,
   type StoredActiveSession,
-} from '../../src/session-storage';
+} from '../../src/storage';
+import { computeTotals, getSessionsForDate } from '../../src/storage/logic';
+import type { StoredSessionRecord, UserSettings } from '../../src/storage/types';
 import { c, radius, space, type as t } from '../../src/theme';
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
   const [savedSession, setSavedSession] = useState<StoredActiveSession | null>(null);
+  const [sessions, setSessions] = useState<StoredSessionRecord[]>([]);
+  const [settings, setSettings] = useState<UserSettings>(DEFAULT_SETTINGS);
   const now = new Date();
   const weekDays = useMemo(() => getCurrentWeekDays(now, 1), []);
   const headerDate = formatHeaderDate(now);
@@ -24,8 +30,13 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void loadAnyActiveSession().then((session) => {
-        if (active) setSavedSession(session);
+      void Promise.all([loadAnyActiveSession(), loadStore()]).then(([activeSession, store]) => {
+        if (!active) return;
+        setSavedSession(activeSession);
+        if (store.ok) {
+          setSessions(store.data.sessions);
+          setSettings(store.data.settings);
+        }
       });
       return () => {
         active = false;
@@ -40,6 +51,14 @@ export default function Home() {
         : workouts.filter((w) => w.id === selectedCategory),
     [selectedCategory],
   );
+
+  const completedKeys = useMemo(
+    () => new Set(sessions.map((x) => toDateKey(new Date(x.endedAtMs)))),
+    [sessions],
+  );
+
+  const todaySessions = useMemo(() => getSessionsForDate(sessions, now), [sessions]);
+  const todayTotals = useMemo(() => computeTotals(todaySessions), [todaySessions]);
 
   const handleDiscard = async () => {
     await clearActiveSession();
@@ -60,9 +79,11 @@ export default function Home() {
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <View style={styles.logoMark}>
-            <Ionicons name="barbell" size={18} color={c.onMain} />
+            <Ionicons name={settings.avatar} size={18} color={c.onMain} />
           </View>
-          <Text style={s.h1}>FitCore</Text>
+          <View>
+            <Text style={s.h1}>{settings.name ? `Hi, ${settings.name}` : 'FitCore'}</Text>
+          </View>
         </View>
         <Text style={s.dimTabular}>{headerDate}</Text>
       </View>
@@ -119,7 +140,24 @@ export default function Home() {
         </View>
       ) : null}
 
-      <WeekStrip days={weekDays} />
+      <WeekStrip days={weekDays} completedKeys={completedKeys} />
+
+      {todaySessions.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/progress')}
+          style={({ pressed }) => [styles.todayCard, pressed && { backgroundColor: c.surface }]}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={styles.todayTag}>Today</Text>
+            <Text style={s.titleMd}>
+              {todayTotals.workouts} {todayTotals.workouts === 1 ? 'workout' : 'workouts'} ·{' '}
+              {todayTotals.minutes} min · {todayTotals.exercises} exercises
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={c.dim} />
+        </Pressable>
+      ) : null}
 
       <View style={styles.chipRow}>
         <Chip
@@ -165,6 +203,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.m,
+    flex: 1,
   },
   logoMark: {
     width: 36,
@@ -218,6 +257,23 @@ const styles = StyleSheet.create({
   discardText: {
     ...t.labelLg,
     color: c.dim,
+  },
+  todayCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+    backgroundColor: c.card,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: c.line,
+    padding: space.l,
+  },
+  todayTag: {
+    ...t.labelSm,
+    color: c.primary,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
   },
   chipRow: {
     flexDirection: 'row',
