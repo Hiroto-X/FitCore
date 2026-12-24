@@ -48,3 +48,13 @@ export function formatMonthYear(date: Date = new Date()): string {
   ];
   return `${months[date.getMonth()]} ${date.getFullYear()}`;
 }
+
+/** Cells for a Sunday-first month grid. `null` pads the first and last weeks. */
+export function getMonthGrid(year: number, month: number): (Date | null)[] {
+  const lead = new Date(year, month, 1).getDay();
+  const length = new Date(year, month + 1, 0).getDate();
+  const cells: (Date | null)[] = Array(lead).fill(null);
+  for (let day = 1; day <= length; day++) cells.push(new Date(year, month, day));
+  while (cells.length % 7 !== 0) cells.push(null);
+  return cells;
+}

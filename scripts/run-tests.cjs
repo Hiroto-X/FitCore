@@ -48,3 +48,4 @@ require.extensions['.ts'] = function loadTs(mod, filename) {
 require(path.join(projectRoot, 'src', 'engine', '__tests__', 'engine.test.ts'));
 require(path.join(projectRoot, 'src', 'manual', '__tests__', 'manual.test.ts'));
 require(path.join(projectRoot, 'src', 'storage', '__tests__', 'storage.test.ts'));
+require(path.join(projectRoot, 'src', '__tests__', 'history.test.ts'));
