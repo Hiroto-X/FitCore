@@ -1,13 +1,13 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { c } from '../../src/theme';
+import { c, type as t } from '../../src/theme';
 
 const tabs = [
-  ['index', 'Home', 'home'],
-  ['workouts', 'Workouts', 'barbell'],
-  ['library', 'Library', 'book'],
-  ['progress', 'Progress', 'stats-chart'],
-  ['profile', 'Profile', 'person'],
+  ['index', 'Home', 'home', 'home-outline'],
+  ['workouts', 'Workouts', 'barbell', 'barbell-outline'],
+  ['library', 'Library', 'book', 'book-outline'],
+  ['progress', 'Progress', 'stats-chart', 'stats-chart-outline'],
+  ['profile', 'Profile', 'person', 'person-outline'],
 ] as const;
 
 export default function Layout() {
@@ -15,27 +15,33 @@ export default function Layout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.main,
+        tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.dim,
         tabBarStyle: {
-          backgroundColor: c.bg,
+          backgroundColor: c.card,
           borderTopColor: c.line,
           borderTopWidth: 1,
+          paddingTop: 6,
+          paddingBottom: 6,
+          height: 62,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
+          ...t.labelSm,
         },
       }}
     >
-      {tabs.map(([name, title, icon]) => (
+      {tabs.map(([name, title, activeIcon, inactiveIcon]) => (
         <Tabs.Screen
           key={name}
           name={name}
           options={{
             title,
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={icon} color={color as string} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <Ionicons
+                name={focused ? activeIcon : inactiveIcon}
+                color={color as string}
+                size={24}
+              />
             ),
           }}
         />

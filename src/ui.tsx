@@ -4,7 +4,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { getThumbnailSource } from './animations';
-import { c, radius, space } from './theme';
+import { workoutCovers } from './covers';
+import { WeekDay } from './date-utils';
+import { c, radius, space, type as t } from './theme';
 import { Exercise, Workout, count, sectionSeconds, totalMinutes } from './data';
 import { equipmentLabel, formatPrescription, typeLabel } from './exercise-utils';
 
@@ -14,10 +16,10 @@ export function Screen({ children }: { children: ReactNode }) {
     <ScrollView
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={{
-        paddingHorizontal: space.m,
-        paddingTop: top + space.m,
-        paddingBottom: space.xl,
-        gap: space.l,
+        paddingHorizontal: space.page,
+        paddingTop: top + space.xl,
+        paddingBottom: space.section,
+        gap: space.xl,
       }}
     >
       {children}
@@ -25,7 +27,7 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
-// Bar widths show each section's share of the metadata-calculated workout time.
+/** Three-part proportional Warm-up / Main / Cool-down bar from metadata durations. */
 export function SectionBar({ w }: { w: Workout }) {
   return (
     <View style={s.bar}>
@@ -37,6 +39,7 @@ export function SectionBar({ w }: { w: Workout }) {
             style={{
               flex: Math.max(1, sectionSeconds(x, !isLast)),
               backgroundColor: i === 1 ? c.main : c.mainLight,
+              borderRadius: radius.pill,
             }}
           />
         );
@@ -45,24 +48,56 @@ export function SectionBar({ w }: { w: Workout }) {
   );
 }
 
+/** Weekly date strip highlighting only real today (no fake completed dots). */
+export function WeekStrip({ days, bordered = true }: { days: WeekDay[]; bordered?: boolean }) {
+  return (
+    <View style={[s.weekStrip, bordered && s.cardBorder]}>
+      {days.map((day) => (
+        <View key={day.key} style={s.weekCol}>
+          <Text style={[s.weekLetter, day.isToday && { color: c.primary }]}>{day.letter}</Text>
+          <View style={[s.weekCircle, day.isToday && { backgroundColor: c.main }]}>
+            <Text
+              style={[
+                s.weekNum,
+                day.isToday && { color: c.onMain, fontWeight: '700' },
+              ]}
+            >
+              {day.dayOfMonth}
+            </Text>
+          </View>
+          <View style={[s.weekDot, day.isToday && { backgroundColor: c.mainLight }]} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Large Stitch-style workout card with cover image, meta, chevron, and section balance bar. */
 export function WorkoutCard({ w }: { w: Workout }) {
+  const cover = workoutCovers[w.id];
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(`/workout/${w.id}`)}
-      style={({ pressed }) => [s.workoutRow, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [s.workoutCard, pressed && { opacity: 0.85 }]}
     >
-      <View style={s.workoutThumb}>
-        <Ionicons name={w.icon} size={28} color={c.main} />
+      <View style={s.workoutCover}>
+        {cover ? (
+          <Image source={cover} style={s.coverImage} resizeMode="cover" />
+        ) : (
+          <Ionicons name={w.icon} size={48} color={c.primary} />
+        )}
       </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={s.name}>{w.name}</Text>
-        <Text style={s.dim}>
-          {totalMinutes(w)} min · {count(w)} exercises
-        </Text>
-        <SectionBar w={w} />
+      <View style={s.workoutHeader}>
+        <View style={{ flex: 1, gap: space.xs }}>
+          <Text style={s.titleLg}>{w.name}</Text>
+          <Text style={s.dimTabular}>
+            {totalMinutes(w)} min · {count(w)} exercises
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={c.dim} />
       </View>
-      <Ionicons name="chevron-forward" size={18} color={c.iconMuted} />
+      <SectionBar w={w} />
     </Pressable>
   );
 }
@@ -80,16 +115,10 @@ export function Empty({
 }) {
   return (
     <View style={s.card}>
-      <Text style={s.name}>{title}</Text>
+      <Text style={s.titleLg}>{title}</Text>
       <Text style={s.dim}>{body}</Text>
       {actionLabel && onAction ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={onAction}
-          style={({ pressed }) => [s.primaryButton, pressed && { backgroundColor: c.mainPressed }]}
-        >
-          <Text style={s.primaryButtonText}>{actionLabel}</Text>
-        </Pressable>
+        <PrimaryButton label={actionLabel} onPress={onAction} />
       ) : null}
     </View>
   );
@@ -124,8 +153,8 @@ export function PrimaryButton({
 
 export function Badge({ label, accent = false }: { label: string; accent?: boolean }) {
   return (
-    <View style={[s.badge, accent && { backgroundColor: c.mainSoft }]}>
-      <Text style={[s.badgeText, accent && { color: c.main }]}>{label}</Text>
+    <View style={[s.badge, accent && { backgroundColor: c.secondaryContainer }]}>
+      <Text style={[s.badgeText, accent && { color: c.onSecondaryContainer }]}>{label}</Text>
     </View>
   );
 }
@@ -146,13 +175,11 @@ export function Chip({
       onPress={onPress}
       style={({ pressed }) => [
         s.chip,
-        selected && { backgroundColor: c.main, borderColor: c.main },
-        pressed && { opacity: 0.8 },
+        selected && s.chipSelected,
+        pressed && !selected && { backgroundColor: c.surface },
       ]}
     >
-      <Text style={[s.chipText, selected && { color: c.onMain, fontWeight: '700' }]}>
-        {label}
-      </Text>
+      <Text style={[s.chipText, selected && s.chipTextSelected]}>{label}</Text>
     </Pressable>
   );
 }
@@ -174,7 +201,7 @@ export function ExerciseThumbnail({ exercise }: { exercise: Exercise }) {
         : 'body-outline';
   return (
     <View style={s.thumb}>
-      <Ionicons name={icon} size={22} color={c.iconMuted} />
+      <Ionicons name={icon} size={22} color={c.primary} />
     </View>
   );
 }
@@ -184,11 +211,13 @@ export function ExerciseRow({
   subtitle,
   onPress,
   showDivider = true,
+  monoSubtitle = false,
 }: {
   exercise: Exercise;
   subtitle?: string;
   onPress: () => void;
   showDivider?: boolean;
+  monoSubtitle?: boolean;
 }) {
   return (
     <Pressable
@@ -201,63 +230,109 @@ export function ExerciseRow({
       ]}
     >
       <ExerciseThumbnail exercise={exercise} />
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={s.rowTitle}>{exercise.name}</Text>
-        <Text style={s.dim} numberOfLines={1}>
+      <View style={{ flex: 1, gap: space.xs }}>
+        <Text style={s.titleMd}>{exercise.name}</Text>
+        <Text style={monoSubtitle ? s.dimTabular : s.dim} numberOfLines={1}>
           {subtitle ??
             `${typeLabel(exercise.type)} · ${formatPrescription(exercise)}${
               exercise.equipment !== 'none' ? ` · ${equipmentLabel(exercise.equipment)}` : ''
             }`}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={c.iconMuted} />
+      <Ionicons name="chevron-forward" size={18} color={c.dim} />
     </Pressable>
   );
 }
 
 export const s = StyleSheet.create({
   card: {
-    backgroundColor: c.surface,
-    borderRadius: radius.l,
-    padding: space.m,
+    backgroundColor: c.card,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: c.line,
+    padding: space.l,
     gap: space.s,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
+  cardBorder: {
+    borderWidth: 1,
+    borderColor: c.line,
   },
-  workoutRow: {
+  weekStrip: {
+    backgroundColor: c.card,
+    borderRadius: radius.xl,
+    padding: space.m,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.m,
-    paddingVertical: space.m,
-    borderBottomWidth: 1,
-    borderBottomColor: c.line,
+    justifyContent: 'space-between',
   },
-  workoutThumb: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.m,
-    backgroundColor: c.mainSoft,
+  weekCol: {
+    flex: 1,
+    alignItems: 'center',
+    gap: space.xs,
+    paddingVertical: space.xs,
+  },
+  weekLetter: {
+    ...t.labelSm,
+    color: c.dim,
+  },
+  weekCircle: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  weekNum: {
+    ...t.labelMd,
+    color: c.text,
+    fontVariant: ['tabular-nums'],
+  },
+  weekDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'transparent',
+  },
+  workoutCard: {
+    backgroundColor: c.card,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: c.line,
+    padding: space.l,
+    gap: space.m,
+  },
+  workoutCover: {
+    width: '100%',
+    height: 176,
+    borderRadius: radius.md,
+    backgroundColor: c.mainSoft,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  coverImage: {
+    width: '100%',
+    height: '100%',
+  },
+  workoutHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
   },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.m,
-    paddingVertical: 12,
+    gap: space.l,
+    paddingVertical: space.m,
   },
   dividerBottom: {
     borderBottomWidth: 1,
-    borderBottomColor: c.line,
+    borderBottomColor: c.divider,
   },
   thumb: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.m,
-    backgroundColor: c.surface,
+    width: 64,
+    height: 64,
+    borderRadius: radius.md,
+    backgroundColor: c.mainSoft,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -268,70 +343,84 @@ export const s = StyleSheet.create({
   },
   bar: {
     flexDirection: 'row',
-    height: 4,
-    gap: 3,
-    borderRadius: 2,
-    overflow: 'hidden',
-    marginTop: 4,
+    height: 6,
+    gap: space.xs,
+    width: '100%',
   },
   h1: {
+    ...t.headlineLg,
     color: c.text,
-    fontSize: 30,
-    fontWeight: '800',
-    letterSpacing: -0.4,
+  },
+  displayMobile: {
+    ...t.displayMobile,
+    color: c.text,
   },
   h2: {
+    ...t.headlineMd,
     color: c.text,
-    fontSize: 18,
-    fontWeight: '700',
   },
-  name: {
+  titleLg: {
+    ...t.titleLg,
     color: c.text,
-    fontSize: 17,
-    fontWeight: '700',
+  },
+  titleMd: {
+    ...t.titleMd,
+    color: c.text,
   },
   rowTitle: {
+    ...t.titleMd,
     color: c.text,
-    fontSize: 16,
-    fontWeight: '700',
   },
   body: {
+    ...t.bodyLg,
     color: c.text,
-    fontSize: 15,
-    lineHeight: 22,
   },
   dim: {
+    ...t.bodyMd,
     color: c.dim,
-    fontSize: 14,
-    lineHeight: 20,
+  },
+  dimTabular: {
+    ...t.bodyMd,
+    color: c.dim,
+    fontVariant: ['tabular-nums'],
+  },
+  labelMd: {
+    ...t.labelMd,
+    color: c.dim,
   },
   badgeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: space.s,
   },
   badge: {
     borderRadius: radius.pill,
-    paddingHorizontal: 11,
+    paddingHorizontal: space.m,
     paddingVertical: 5,
     backgroundColor: c.surface,
   },
   badgeText: {
+    ...t.labelSm,
     color: c.dim,
-    fontSize: 12,
-    fontWeight: '600',
   },
   chip: {
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: c.line,
-    backgroundColor: c.bg,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    backgroundColor: c.card,
+    paddingHorizontal: space.l,
+    paddingVertical: space.s,
+  },
+  chipSelected: {
+    backgroundColor: c.main,
+    borderColor: c.main,
   },
   chipText: {
+    ...t.labelMd,
     color: c.dim,
-    fontSize: 14,
+  },
+  chipTextSelected: {
+    color: c.onMain,
     fontWeight: '600',
   },
   primaryButton: {
@@ -341,23 +430,18 @@ export const s = StyleSheet.create({
     backgroundColor: c.main,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: space.l,
-    paddingVertical: 14,
-    marginTop: 4,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.m,
   },
   primaryButtonText: {
+    ...t.labelLg,
     color: c.onMain,
-    fontSize: 16,
-    fontWeight: '700',
   },
   disabledButton: {
-    backgroundColor: c.surface,
-    borderWidth: 1,
-    borderColor: c.line,
+    backgroundColor: c.surfaceContainer,
   },
   disabledButtonText: {
+    ...t.labelLg,
     color: c.dim,
-    fontSize: 15,
-    fontWeight: '600',
   },
 });
