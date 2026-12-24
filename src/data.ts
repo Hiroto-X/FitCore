@@ -1,36 +1,176 @@
-export type CategoryId = 'lower' | 'chest' | 'back' | 'core';
-export type SectionName = 'Warm-up' | 'Main workout' | 'Cool-down';
-export interface Section { name: SectionName; exercises: string[] }
-export interface Workout { id: CategoryId; name: string; color: string; icon: 'walk' | 'barbell' | 'body' | 'flame'; sections: Section[] }
+import {
+  getWorkoutsForExercise,
+  minutesRounded,
+  sectionSeconds as calcSectionSeconds,
+  workoutExerciseCount,
+  workoutSeconds as calcWorkoutSeconds,
+} from './exercise-utils';
+import { exerciseMap, exercises } from './exercises';
+import type {
+  CategoryId,
+  CategoryMeta,
+  Exercise,
+  Section,
+  Workout,
+} from './types';
 
-// Phase 1 defaults; Phase 2 moves timing into each exercise's metadata.
-const WORK = 40, REST = 20;
-export const sectionSeconds = (s: Section) => s.exercises.length * (WORK + REST);
-export const count = (w: Workout) => w.sections.reduce((n, s) => n + s.exercises.length, 0);
-export const minutes = (sec: number) => Math.round(sec / 60);
-export const totalMinutes = (w: Workout) => minutes(w.sections.reduce((n, s) => n + sectionSeconds(s), 0));
-export const needsDumbbell = (n: string) => /Dumbbell|Hammer Curl|Reverse Flys|Triceps Kickbacks/.test(n);
+export { exercises, exerciseMap };
+export type {
+  CategoryId,
+  CategoryMeta,
+  Difficulty,
+  Equipment,
+  Exercise,
+  ExerciseFilter,
+  ExerciseType,
+  RepetitionExercise,
+  Section,
+  SectionName,
+  StretchExercise,
+  TimeExercise,
+  Workout,
+  WorkoutExercise,
+} from './types';
 
-const make = (id: CategoryId, name: string, color: string, icon: Workout['icon'], warm: string, main: string, cool: string): Workout => ({
-  id, name, color, icon,
-  sections: ([['Warm-up', warm], ['Main workout', main], ['Cool-down', cool]] as const).map(([n, l]) => ({ name: n, exercises: l.split(',') })),
-});
+export const categories: CategoryMeta[] = [
+  { id: 'lower', name: 'Lower body', shortName: 'Lower body', color: '#3DDCC4', icon: 'walk' },
+  { id: 'chest', name: 'Chest and arms', shortName: 'Chest & arms', color: '#FF7A90', icon: 'barbell' },
+  { id: 'back', name: 'Back, shoulders and forearms', shortName: 'Back & shoulders', color: '#FFC15E', icon: 'body' },
+  { id: 'core', name: 'Abs and core', shortName: 'Abs & core', color: '#B48CFF', icon: 'flame' },
+];
+
+export const categoryMap: Record<CategoryId, CategoryMeta> = {
+  lower: categories[0],
+  chest: categories[1],
+  back: categories[2],
+  core: categories[3],
+};
+
+function makeSection(name: Section['name'], exerciseIds: string[]): Section {
+  return { name, items: exerciseIds.map((exerciseId) => ({ exerciseId })) };
+}
+
+function makeWorkout(
+  id: CategoryId,
+  warm: string[],
+  main: string[],
+  cool: string[],
+): Workout {
+  const meta = categoryMap[id];
+  return {
+    id,
+    name: meta.name,
+    color: meta.color,
+    icon: meta.icon,
+    sections: [
+      makeSection('Warm-up', warm),
+      makeSection('Main workout', main),
+      makeSection('Cool-down', cool),
+    ],
+  };
+}
 
 export const workouts: Workout[] = [
-  make('lower', 'Lower body', '#3DDCC4', 'walk',
-    'Jumping Jacks,Standing Knee To Chest,Hip Hinge,Side Leg Circles',
-    'Squats,Lunges,Sumo Squat,Split Squat,Plie Squats,Squat Kicks,Wall Sit,Reverse Flutter Kicks,Fire Hydrant,Butt Bridge,Donkey Kicks,Frog Pump,Glute Kickback,Calf Raise With Splayed Foot,Single Leg Calf Hop',
-    'Left Quad Stretch With Wall,Knee To Chest Stretch,Calf Stretch,Glute Stretch,Lying Butterfly Stretch'),
-  make('chest', 'Chest and arms', '#FF7A90', 'barbell',
-    'Jumping Jacks,Arm Circles Clockwise,Arm Circles Counterclockwise,Skipping Without Rope',
-    'Knee Push-Ups,Push-Ups,Wide Arm Push-Ups,Staggered Push-Ups,Hindu Push-Ups,Decline Push-Ups,Military Push-Ups,Push-Up And Rotation,Floor Tricep Dips,Alternating Hooks,Self-Resisted Biceps Curl,Arm Scissors,Burpees',
-    'Shoulder Stretch,Chest Stretch,Cobra Stretch,Triceps Stretch,Standing Biceps Stretch'),
-  make('back', 'Back, shoulders and forearms', '#FFC15E', 'body',
-    'Jumping Jacks,Arm Raises,Wrists And Ankles Stretch,Cat Cow Pose',
-    'Incline Push-Ups,Hover Push-Up,Rhomboid Pulls,Floor Tricep Dips,Hip Hinge,Swimmer,Superman,Back Arches,Dumbbell Side Lateral Raise,Dumbbell Upright Row,Alternate Hammer Curl,Reverse Flys,Triceps Kickbacks,Dumbbell Kickbacks,Dumbbell Triceps Extension',
-    "Side Lying Floor Stretch,Triceps Stretch,Child's Pose"),
-  make('core', 'Abs and core', '#B48CFF', 'flame',
-    'Jumping Jacks,Heel Touch',
-    'Abdominal Crunches,Crossover Crunch,Bicycle Crunches,Leg Raises,V-Up,Mountain Climber,Butt Bridges,Side Bridges,Plank,Side Plank,Push-Up And Rotation',
-    'Cobra Stretch,Spine Lumbar Twist Stretch'),
+  makeWorkout(
+    'lower',
+    ['jumping-jacks', 'standing-knee-to-chest', 'hip-hinge', 'side-leg-circles'],
+    [
+      'squats',
+      'lunges',
+      'sumo-squat',
+      'split-squat',
+      'plie-squats',
+      'squat-kicks',
+      'wall-sit',
+      'reverse-flutter-kicks',
+      'fire-hydrant',
+      'butt-bridge',
+      'donkey-kicks',
+      'frog-pump',
+      'glute-kickback',
+      'calf-raise-with-splayed-foot',
+      'single-leg-calf-hop',
+    ],
+    [
+      'left-quad-stretch-with-wall',
+      'knee-to-chest-stretch',
+      'calf-stretch',
+      'glute-stretch',
+      'lying-butterfly-stretch',
+    ],
+  ),
+  makeWorkout(
+    'chest',
+    ['jumping-jacks', 'arm-circles-clockwise', 'arm-circles-counterclockwise', 'skipping-without-rope'],
+    [
+      'knee-push-ups',
+      'push-ups',
+      'wide-arm-push-ups',
+      'staggered-push-ups',
+      'hindu-push-ups',
+      'decline-push-ups',
+      'military-push-ups',
+      'push-up-and-rotation',
+      'floor-tricep-dips',
+      'alternating-hooks',
+      'self-resisted-biceps-curl',
+      'arm-scissors',
+      'burpees',
+    ],
+    ['shoulder-stretch', 'chest-stretch', 'cobra-stretch', 'triceps-stretch', 'standing-biceps-stretch'],
+  ),
+  makeWorkout(
+    'back',
+    ['jumping-jacks', 'arm-raises', 'wrists-and-ankles-stretch', 'cat-cow-pose'],
+    [
+      'incline-push-ups',
+      'hover-push-up',
+      'rhomboid-pulls',
+      'floor-tricep-dips',
+      'hip-hinge',
+      'swimmer',
+      'superman',
+      'back-arches',
+      'dumbbell-side-lateral-raise',
+      'dumbbell-upright-row',
+      'alternate-hammer-curl',
+      'reverse-flys',
+      'triceps-kickbacks',
+      'dumbbell-kickbacks',
+      'dumbbell-triceps-extension',
+    ],
+    ['side-lying-floor-stretch', 'triceps-stretch', 'childs-pose'],
+  ),
+  makeWorkout(
+    'core',
+    ['jumping-jacks', 'heel-touch'],
+    [
+      'abdominal-crunches',
+      'crossover-crunch',
+      'bicycle-crunches',
+      'leg-raises',
+      'v-up',
+      'mountain-climber',
+      'butt-bridge',
+      'side-bridges',
+      'plank',
+      'side-plank',
+      'push-up-and-rotation',
+    ],
+    ['cobra-stretch', 'spine-lumbar-twist-stretch'],
+  ),
 ];
+
+export const getExercise = (id: string): Exercise | undefined => exerciseMap[id];
+export const count = (w: Workout): number => workoutExerciseCount(w);
+export const sectionSeconds = (s: Section, includeLastRest = true): number =>
+  calcSectionSeconds(s, exerciseMap, includeLastRest);
+export const workoutTotalSeconds = (w: Workout): number => calcWorkoutSeconds(w, exerciseMap);
+export const minutes = (sec: number): number => minutesRounded(sec);
+export const totalMinutes = (w: Workout): number => minutesRounded(workoutTotalSeconds(w));
+export const needsDumbbell = (idOrExercise: string | Exercise): boolean => {
+  const exercise = typeof idOrExercise === 'string' ? exerciseMap[idOrExercise] : idOrExercise;
+  return exercise?.equipment === 'dumbbells';
+};
+export const getWorkoutsContaining = (exerciseId: string): Workout[] =>
+  getWorkoutsForExercise(exerciseId, workouts);
