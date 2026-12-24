@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Image, Platform, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { exerciseAnimations } from '../animations';
 import { c, radius, space, type as t } from '../theme';
@@ -43,13 +43,13 @@ export function ExerciseAnimation({
         Animated.timing(progress, {
           toValue: 1,
           duration: 380,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
         Animated.delay(550),
         Animated.timing(progress, {
           toValue: 0,
           duration: 380,
-          useNativeDriver: true,
+          useNativeDriver: Platform.OS !== 'web',
         }),
       ]),
     );
