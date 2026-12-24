@@ -31,13 +31,20 @@ export function exerciseRestSeconds(exercise: Exercise, item?: WorkoutExercise):
   return Math.max(0, Math.round(item?.restSeconds ?? exercise.defaultRestSeconds));
 }
 
+export function exerciseSets(item?: WorkoutExercise): number {
+  const raw = item?.sets ?? 1;
+  return Number.isFinite(raw) ? Math.max(1, Math.floor(raw)) : 1;
+}
+
 export function workoutExerciseSeconds(
   exercise: Exercise,
   item?: WorkoutExercise,
   includeRest = true,
 ): number {
-  const active = exerciseActiveSeconds(exercise, item);
-  return includeRest ? active + exerciseRestSeconds(exercise, item) : active;
+  const sets = exerciseSets(item);
+  const active = exerciseActiveSeconds(exercise, item) * sets;
+  const restCount = includeRest ? sets : sets - 1;
+  return active + exerciseRestSeconds(exercise, item) * restCount;
 }
 
 export function sectionSeconds(

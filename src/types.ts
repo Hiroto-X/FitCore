@@ -55,6 +55,8 @@ export type Exercise = RepetitionExercise | TimeExercise | StretchExercise;
 
 export interface WorkoutExercise {
   exerciseId: string;
+  /** Number of sets for this exercise slot (defaults to 1). */
+  sets?: number;
   reps?: number;
   seconds?: number;
   restSeconds?: number;
