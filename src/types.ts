@@ -1,3 +1,6 @@
+import type { Slug } from 'react-native-body-highlighter';
+
+export type MuscleSlug = Slug;
 export type CategoryId = 'lower' | 'chest' | 'back' | 'core';
 export type SectionName = 'Warm-up' | 'Main workout' | 'Cool-down';
 export type ExerciseType = 'repetition' | 'time' | 'stretch';
@@ -8,7 +11,6 @@ export interface CategoryMeta {
   id: CategoryId;
   name: string;
   shortName: string;
-  color: string;
   icon: 'walk' | 'barbell' | 'body' | 'flame';
 }
 
@@ -20,6 +22,8 @@ export interface ExerciseBase {
   equipment: Equipment;
   difficulty: Difficulty;
   muscles: string[];
+  primaryMuscles: MuscleSlug[];
+  secondaryMuscles: MuscleSlug[];
   /** True when the exercise prescription applies separately to left and right sides. */
   perSide: boolean;
   /** Default rest period in seconds after this exercise. */
