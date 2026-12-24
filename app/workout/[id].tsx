@@ -99,12 +99,10 @@ export default function Detail() {
             </View>
           </View>
 
-          <View style={{ gap: space.xs }}>
-            <PrimaryButton label="Start (coming in Phase 3B)" disabled />
-            <Text style={[styles.noteText]}>
-              The workout engine is ready; the guided player screen is next.
-            </Text>
-          </View>
+          <PrimaryButton
+            label="Start"
+            onPress={() => router.push(`/workout/play/${w.id}`)}
+          />
         </View>
 
         <View style={styles.sections}>

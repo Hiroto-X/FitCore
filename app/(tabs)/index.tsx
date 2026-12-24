@@ -1,16 +1,33 @@
-import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Chip, Screen, WeekStrip, WorkoutCard, s } from '../../src/ui';
+import { Chip, PrimaryButton, Screen, WeekStrip, WorkoutCard, s } from '../../src/ui';
 import { CategoryId, categories, workouts } from '../../src/data';
 import { formatHeaderDate, getCurrentWeekDays } from '../../src/date-utils';
-import { c, radius, space } from '../../src/theme';
+import type { WorkoutEngineState } from '../../src/engine';
+import { getCompletedExercisePosition } from '../../src/guided-utils';
+import { clearActiveSession, loadActiveSession } from '../../src/session-storage';
+import { c, radius, space, type as t } from '../../src/theme';
 
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
+  const [savedSession, setSavedSession] = useState<WorkoutEngineState | null>(null);
   const now = new Date();
   const weekDays = useMemo(() => getCurrentWeekDays(now, 1), []);
   const headerDate = formatHeaderDate(now);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void loadActiveSession().then((session) => {
+        if (active) setSavedSession(session);
+      });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
 
   const visibleWorkouts = useMemo(
     () =>
@@ -19,6 +36,13 @@ export default function Home() {
         : workouts.filter((w) => w.id === selectedCategory),
     [selectedCategory],
   );
+
+  const savedPos = savedSession ? getCompletedExercisePosition(savedSession) : null;
+
+  const handleDiscard = async () => {
+    await clearActiveSession();
+    setSavedSession(null);
+  };
 
   return (
     <Screen>
@@ -31,6 +55,49 @@ export default function Home() {
         </View>
         <Text style={s.dimTabular}>{headerDate}</Text>
       </View>
+
+      {savedSession && savedPos ? (
+        <View style={styles.resumeCard}>
+          <View style={styles.resumeTop}>
+            <View style={styles.resumeIcon}>
+              <Ionicons
+                name={savedSession.status === 'paused' ? 'pause' : 'play'}
+                size={18}
+                color={c.primary}
+              />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.resumeTag}>
+                {savedSession.status === 'paused' ? 'Paused workout' : 'Workout in progress'}
+              </Text>
+              <Text style={s.titleLg}>{savedSession.workoutName}</Text>
+              <Text style={s.dimTabular}>
+                Exercise {savedPos.current}/{savedPos.total}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.resumeActions}>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                label="Resume"
+                onPress={() =>
+                  router.push({
+                    pathname: '/workout/play/[id]',
+                    params: { id: savedSession.workoutId, resume: '1' },
+                  })
+                }
+              />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void handleDiscard()}
+              style={({ pressed }) => [styles.discardBtn, pressed && { backgroundColor: c.surfaceContainer }]}
+            >
+              <Text style={styles.discardText}>Discard</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
 
       <WeekStrip days={weekDays} />
 
@@ -86,6 +153,51 @@ const styles = StyleSheet.create({
     backgroundColor: c.main,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  resumeCard: {
+    backgroundColor: c.card,
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: c.main,
+    padding: space.l,
+    gap: space.m,
+  },
+  resumeTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.m,
+  },
+  resumeIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: c.secondaryContainer,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resumeTag: {
+    ...t.labelSm,
+    color: c.primary,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  resumeActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.s,
+  },
+  discardBtn: {
+    minHeight: 52,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.l,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: c.surface,
+  },
+  discardText: {
+    ...t.labelLg,
+    color: c.dim,
   },
   chipRow: {
     flexDirection: 'row',
